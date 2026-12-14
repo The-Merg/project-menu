@@ -162,6 +162,15 @@
     .pulse-dot {
       animation: pulseGlow 1.8s ease-in-out infinite;
     }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-icon {
+      display: inline-block;
+      animation: spinSlow 0.9s linear infinite;
+    }
   </style>
 </head>
 <body class="flex flex-col justify-between p-6 lg:p-8">
@@ -202,7 +211,7 @@
       <div class="mt-1.5 flex items-center justify-center gap-3 text-sm lg:text-base text-slate-300 font-medium">
         <span id="live-date">Monday, December 14, 2026</span>
         <span class="text-slate-600">•</span>
-        <span id="live-meta" class="font-mono-code text-xs lg:text-sm text-slate-400">WK 51 • DAY 348</span>
+        <span id="live-meta" class="font-mono-code text-xs lg:text-sm text-slate-400">WK 51 • JULIAN 348</span>
       </div>
     </div>
 
@@ -302,14 +311,16 @@
 
   <!-- ==================== CONFIGURATION MODAL ==================== -->
   <div id="config-modal" class="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-6">
-    <div class="glass-panel rounded-3xl w-full max-w-5xl max-h-[90vh] flex flex-col border border-slate-600/60 shadow-2xl overflow-hidden">
+    <div class="glass-panel rounded-3xl w-full max-w-6xl max-h-[92vh] flex flex-col border border-slate-600/60 shadow-2xl overflow-hidden">
       <!-- Modal Header -->
       <div class="px-7 py-5 border-b border-slate-700/70 flex items-center justify-between shrink-0">
         <div>
           <h2 class="text-xl font-bold text-white flex items-center gap-2.5">
             <span class="text-sky-400">⚙</span> TV Launcher &amp; Auto-Cycle Configuration
           </h2>
-          <p class="text-xs text-slate-400 mt-0.5">Manage GitHub Pages projects (<span class="font-mono-code text-slate-300">the-merg.github.io/&lt;project&gt;/</span>) and kiosk rotation timers.</p>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Manage GitHub Pages projects (<span class="font-mono-code text-slate-300">the-merg.github.io/&lt;project&gt;/index.html</span>) and kiosk rotation timers.
+          </p>
         </div>
         <button id="btn-close-config" type="button" class="w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-lg font-bold border border-slate-600/60 cursor-pointer">
           ✕
@@ -317,7 +328,7 @@
       </div>
 
       <!-- Modal Body -->
-      <div class="p-7 overflow-y-auto space-y-7 flex-1">
+      <div class="p-7 overflow-y-auto space-y-6 flex-1">
         <!-- Section 1: Auto-Cycle & Kiosk Settings -->
         <section class="bg-slate-900/60 border border-slate-700/60 rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-4">
@@ -367,9 +378,13 @@
           </div>
         </section>
 
-        <!-- Section 2: Add New Project -->
-        <section class="bg-slate-900/60 border border-slate-700/60 rounded-2xl p-5 space-y-4">
-          <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-400">+ Add Project to Menu</h3>
+        <!-- Section 2: Add New Project with Live Existence & index.html Check -->
+        <section class="bg-slate-900/60 border border-slate-700/60 rounded-2xl p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-400">+ Add Project to Menu</h3>
+            <span class="text-[11px] font-mono-code text-slate-400">Auto-verifies project &amp; <span class="text-slate-200">index.html</span> presence</span>
+          </div>
+
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
             <div class="md:col-span-3">
               <label class="block text-xs font-semibold text-slate-400 mb-1">Project Slug / Repo Name *</label>
@@ -381,34 +396,60 @@
               <input id="new-proj-title" type="text" placeholder="e.g. Prevue Channel"
                 class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
             </div>
-            <div class="md:col-span-3">
-              <label class="block text-xs font-semibold text-slate-400 mb-1">Subtitle / Description</label>
-              <input id="new-proj-subtitle" type="text" placeholder="e.g. 1992 Retro TV Guide"
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Subtitle / Note</label>
+              <input id="new-proj-subtitle" type="text" placeholder="e.g. 1992 TV Guide"
                 class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
             </div>
             <div class="md:col-span-1">
               <label class="block text-xs font-semibold text-slate-400 mb-1">Mins</label>
               <input id="new-proj-mins" type="number" min="0" max="1440" value="30" title="Custom cycle minutes (0 = Skip)"
-                class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2.5 py-2 text-sm text-white font-mono-code focus:outline-none focus:border-sky-400" />
+                class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-2 text-sm text-white font-mono-code focus:outline-none focus:border-sky-400" />
             </div>
-            <div class="md:col-span-2 flex gap-2">
+            <div class="md:col-span-3 flex gap-2">
               <input id="new-proj-color" type="color" value="#38bdf8" title="Card Accent Color"
-                class="w-11 h-9 bg-slate-800 border border-slate-600 rounded-lg p-1 cursor-pointer" />
+                class="w-10 h-9 bg-slate-800 border border-slate-600 rounded-lg p-1 cursor-pointer shrink-0" />
+              <button id="btn-verify-new-project" type="button" title="Verify project and index.html exist"
+                class="px-3 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-400/45 text-sky-300 font-semibold text-xs transition cursor-pointer shrink-0">
+                Verify
+              </button>
               <button id="btn-add-project" type="button"
                 class="flex-1 h-9 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition cursor-pointer">
                 Add
               </button>
             </div>
           </div>
+
+          <!-- Inline Live Verification Status Bar for New Project -->
+          <div id="new-proj-verify-bar" class="hidden rounded-xl px-3.5 py-2.5 border text-xs flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span id="new-proj-verify-icon" class="font-bold shrink-0">⏳</span>
+              <span id="new-proj-verify-msg" class="font-mono-code truncate">Checking project...</span>
+            </div>
+            <div id="new-proj-force-wrap" class="hidden items-center gap-2 shrink-0">
+              <span class="text-[11px] text-rose-200/80">Add despite missing check?</span>
+              <button id="btn-force-add-project" type="button"
+                class="px-3 py-1 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/50 text-rose-100 font-bold text-xs cursor-pointer">
+                Add Anyway
+              </button>
+            </div>
+          </div>
+
           <p class="text-[11px] text-slate-500">
-            Entering a repo slug like <span class="font-mono-code text-slate-300">lcp-house</span> automatically links to <span class="font-mono-code text-slate-300">https://the-merg.github.io/lcp-house/</span> (or paste a full <span class="font-mono-code text-slate-300">https://...</span> URL directly).
+            Entering a repo slug like <span class="font-mono-code text-slate-300">lcp-house</span> resolves to <span class="font-mono-code text-slate-300">https://the-merg.github.io/lcp-house/</span> and checks that <span class="font-mono-code text-slate-300">index.html</span> is live (or paste a full <span class="font-mono-code text-slate-300">https://...</span> URL directly).
           </p>
         </section>
 
         <!-- Section 3: Configured Projects List -->
         <section class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Configured Projects (<span id="cfg-project-count">2</span>)</h3>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Configured Projects (<span id="cfg-project-count">2</span>)</h3>
+              <button id="btn-check-all-projects" type="button"
+                class="px-3 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 font-mono-code text-xs font-semibold transition cursor-pointer">
+                🔍 Check All index.html
+              </button>
+            </div>
             <span class="text-xs text-slate-400">Set Custom Minutes to <strong class="text-amber-300">0</strong> to skip a project during Auto-Cycle</span>
           </div>
           <div id="cfg-project-list" class="space-y-2.5">
@@ -470,7 +511,8 @@
       'use strict';
 
       const STORAGE_KEY = 'the_merg_project_menu_v1';
-      const GITHUB_BASE = 'https://the-merg.github.io/';
+      const GITHUB_OWNER = 'the-merg';
+      const GITHUB_BASE = `https://${GITHUB_OWNER}.github.io/`;
 
       const DEFAULT_CONFIG = {
         cycleEnabled: false,
@@ -504,6 +546,11 @@
 
       let config = loadConfig();
       let focusedIndex = 0;
+
+      // Verification Cache: Map<normalizedUrl, { status: 'checking'|'verified'|'missing'|'sandbox', message: string, indexUrl: string, timestamp: number }>
+      const verificationCache = new Map();
+      let newSlugDebounceTimer = null;
+      let newSlugLatestToken = 0;
 
       // Kiosk Auto-Cycle Runtime State
       let kioskActive = false;
@@ -572,6 +619,34 @@
         return `${GITHUB_BASE}${clean}/`;
       }
 
+      function resolveIndexHtmlUrl(baseOrFullUrl) {
+        try {
+          const u = new URL(baseOrFullUrl);
+          if (u.pathname.endsWith('.html') || u.pathname.endsWith('.htm')) {
+            return u.toString();
+          }
+          if (!u.pathname.endsWith('/')) {
+            u.pathname += '/';
+          }
+          u.pathname += 'index.html';
+          return u.toString();
+        } catch (_) {
+          const trimmed = String(baseOrFullUrl || '').replace(/\/+$/, '');
+          return `${trimmed}/index.html`;
+        }
+      }
+
+      function extractRepoSlugFromUrl(urlStr) {
+        try {
+          const u = new URL(urlStr);
+          if (u.hostname.toLowerCase() === `${GITHUB_OWNER}.github.io`) {
+            const parts = u.pathname.split('/').filter(Boolean);
+            return parts[0] || '';
+          }
+        } catch (_) {}
+        return '';
+      }
+
       function formatSlugTitle(slug) {
         return slug
           .replace(/^https?:\/\/[^/]+\//i, '')
@@ -590,6 +665,7 @@
         if (s.includes('prevue') || s.includes('tv') || s.includes('max')) return 'tv';
         if (s.includes('elite') || s.includes('space') || s.includes('star')) return 'rocket';
         if (s.includes('reef') || s.includes('ocean') || s.includes('fish')) return 'waves';
+        if (s.includes('pirate') || s.includes('sea') || s.includes('ship')) return 'compass';
         return 'app';
       }
 
@@ -623,6 +699,11 @@
               <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
               <path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
             </svg>`;
+          case 'compass':
+            return `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="12" cy="12" r="9" />
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" stroke-linejoin="round" />
+            </svg>`;
           default:
             return `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
               <polygon points="12 2 2 7 12 12 22 7 12 2" stroke-linejoin="round" />
@@ -641,13 +722,173 @@
         return `rgba(${r}, ${g}, ${b}, ${alpha})`;
       }
 
+      /* -------------------- PROJECT & INDEX.HTML VERIFICATION ENGINE -------------------- */
+      /**
+       * Verifies that a project URL exists AND that an `index.html` file is served
+       * (and is not a GitHub Pages 404 page). Falls back gracefully in sandboxed frames
+       * or cross-origin environments via GitHub's public REST API when possible.
+       */
+      async function verifyProjectAndIndexHtml(rawSlugOrUrl, forceRefresh = false) {
+        const resolvedBase = resolveProjectUrl(rawSlugOrUrl, '');
+        const indexUrl = resolveIndexHtmlUrl(resolvedBase);
+
+        if (!forceRefresh && verificationCache.has(indexUrl)) {
+          const cached = verificationCache.get(indexUrl);
+          if (cached.status !== 'checking' && (Date.now() - cached.timestamp) < 60000) {
+            return cached;
+          }
+        }
+
+        const checkingState = {
+          status: 'checking',
+          message: `Checking ${indexUrl}...`,
+          indexUrl,
+          baseUrl: resolvedBase,
+          timestamp: Date.now()
+        };
+        verificationCache.set(indexUrl, checkingState);
+
+        // 1. Direct HTTP check against <project>/index.html (works cleanly on github.io same-origin & CORS-enabled hosts)
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 6500);
+
+          const res = await fetch(indexUrl, {
+            method: 'GET',
+            cache: 'no-store',
+            redirect: 'follow',
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+
+          if (res.status === 404) {
+            const result = {
+              status: 'missing',
+              message: `404 Not Found — No project or index.html at ${indexUrl.replace(/^https?:\/\//, '')}`,
+              indexUrl,
+              baseUrl: resolvedBase,
+              timestamp: Date.now()
+            };
+            verificationCache.set(indexUrl, result);
+            return result;
+          }
+
+          if (!res.ok) {
+            const result = {
+              status: 'missing',
+              message: `HTTP ${res.status} — Project returned an error at ${indexUrl.replace(/^https?:\/\//, '')}`,
+              indexUrl,
+              baseUrl: resolvedBase,
+              timestamp: Date.now()
+            };
+            verificationCache.set(indexUrl, result);
+            return result;
+          }
+
+          const htmlText = await res.text();
+          const lower = htmlText.slice(0, 2500).toLowerCase();
+          const isGitHub404 =
+            lower.includes("there isn't a github pages site here") ||
+            lower.includes('site not found &middot; github pages') ||
+            lower.includes('<title>page not found &middot; github pages</title>');
+          const looksLikeHtml = lower.includes('<!doctype html') || lower.includes('<html');
+
+          if (isGitHub404 || !looksLikeHtml) {
+            const result = {
+              status: 'missing',
+              message: `Missing index.html — GitHub Pages returned a 404 or non-HTML page`,
+              indexUrl,
+              baseUrl: resolvedBase,
+              timestamp: Date.now()
+            };
+            verificationCache.set(indexUrl, result);
+            return result;
+          }
+
+          const result = {
+            status: 'verified',
+            message: `Verified — Project & index.html found (${indexUrl.replace(/^https?:\/\//, '')})`,
+            indexUrl,
+            baseUrl: resolvedBase,
+            timestamp: Date.now()
+          };
+          verificationCache.set(indexUrl, result);
+          return result;
+        } catch (directErr) {
+          // 2. Fallback for sandboxed preview iframes (blob:/about:srcdoc) or external cross-origin hosts:
+          // Check GitHub's public Repos & Contents API for the-merg/<repo>/contents/index.html
+          const repoSlug = extractRepoSlugFromUrl(resolvedBase);
+          if (repoSlug) {
+            try {
+              const apiController = new AbortController();
+              const apiTimeout = setTimeout(() => apiController.abort(), 6000);
+              const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${encodeURIComponent(repoSlug)}/contents/index.html`;
+              const apiRes = await fetch(apiUrl, {
+                headers: { 'Accept': 'application/vnd.github.v3+json' },
+                cache: 'no-store',
+                signal: apiController.signal
+              });
+              clearTimeout(apiTimeout);
+
+              if (apiRes.status === 200) {
+                const result = {
+                  status: 'verified',
+                  message: `Verified via GitHub — Repo "${repoSlug}" & index.html exist`,
+                  indexUrl,
+                  baseUrl: resolvedBase,
+                  timestamp: Date.now()
+                };
+                verificationCache.set(indexUrl, result);
+                return result;
+              }
+
+              if (apiRes.status === 404) {
+                // Check if the repo itself exists without an index.html, or if neither exists
+                const repoRes = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${encodeURIComponent(repoSlug)}`, {
+                  headers: { 'Accept': 'application/vnd.github.v3+json' },
+                  cache: 'no-store'
+                }).catch(() => null);
+
+                const msg = (repoRes && repoRes.status === 200)
+                  ? `Repo "${repoSlug}" exists, but no index.html file was found in root`
+                  : `Project "${repoSlug}" not found on GitHub (404)`;
+
+                const result = {
+                  status: 'missing',
+                  message: msg,
+                  indexUrl,
+                  baseUrl: resolvedBase,
+                  timestamp: Date.now()
+                };
+                verificationCache.set(indexUrl, result);
+                return result;
+              }
+            } catch (_) {
+              // Both direct and GitHub API checks blocked by offline/sandbox frame
+            }
+          }
+
+          const isSandbox = window.location.protocol !== 'http:' && window.location.protocol !== 'https:';
+          const result = {
+            status: 'sandbox',
+            message: isSandbox
+              ? `Could not verify in preview sandbox — test on GitHub Pages (${indexUrl.replace(/^https?:\/\//, '')})`
+              : `Network/CORS blocked verification for ${indexUrl.replace(/^https?:\/\//, '')}`,
+            indexUrl,
+            baseUrl: resolvedBase,
+            timestamp: Date.now()
+          };
+          verificationCache.set(indexUrl, result);
+          return result;
+        }
+      }
+
       /* -------------------- RENDER PROJECT GRID -------------------- */
       function renderProjectGrid() {
         const grid = document.getElementById('project-grid');
         grid.innerHTML = '';
 
         const count = config.projects.length;
-        // Adaptive TV grid columns based on project count
         if (count <= 2) {
           grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-[1620px] mx-auto px-4 overflow-y-auto max-h-full py-3';
         } else if (count <= 4) {
@@ -899,7 +1140,7 @@
         document.getElementById('idle-countdown-badge').classList.add('hidden');
       }
 
-      /* -------------------- CONFIG MODAL LOGIC -------------------- */
+      /* -------------------- CONFIG MODAL & LIVE VERIFICATION UI -------------------- */
       let draftConfig = null;
 
       function isConfigModalHidden() {
@@ -916,6 +1157,7 @@
         document.getElementById('cfg-idle-seconds').value = draftConfig.idleAutoStartSeconds;
         document.getElementById('cfg-crt-mode').checked = draftConfig.crtMode;
         document.getElementById('import-json-box').classList.add('hidden');
+        resetNewProjectVerifyBanner();
 
         syncTimingModeInputs();
         renderConfigProjectList();
@@ -923,6 +1165,9 @@
         const modal = document.getElementById('config-modal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+
+        // Automatically run verification on all configured projects when Config opens
+        verifyAllDraftProjects(false);
       }
 
       function closeConfigModal() {
@@ -938,6 +1183,128 @@
         uniformWrap.style.opacity = mode === 'uniform' ? '1' : '0.45';
       }
 
+      function resetNewProjectVerifyBanner() {
+        const bar = document.getElementById('new-proj-verify-bar');
+        const forceWrap = document.getElementById('new-proj-force-wrap');
+        bar.classList.add('hidden');
+        forceWrap.classList.add('hidden');
+        forceWrap.classList.remove('flex');
+      }
+
+      function renderNewProjectVerifyBanner(state) {
+        const bar = document.getElementById('new-proj-verify-bar');
+        const icon = document.getElementById('new-proj-verify-icon');
+        const msg = document.getElementById('new-proj-verify-msg');
+        const forceWrap = document.getElementById('new-proj-force-wrap');
+
+        bar.classList.remove('hidden');
+        forceWrap.classList.add('hidden');
+        forceWrap.classList.remove('flex');
+
+        if (state.status === 'checking') {
+          bar.className = 'rounded-xl px-3.5 py-2.5 border text-xs flex flex-wrap items-center justify-between gap-3 bg-sky-500/10 border-sky-400/35 text-sky-200';
+          icon.innerHTML = '<span class="spin-icon">⏳</span>';
+          msg.textContent = state.message;
+        } else if (state.status === 'verified') {
+          bar.className = 'rounded-xl px-3.5 py-2.5 border text-xs flex flex-wrap items-center justify-between gap-3 bg-emerald-500/15 border-emerald-400/45 text-emerald-200';
+          icon.textContent = '✓';
+          msg.textContent = state.message;
+        } else if (state.status === 'missing') {
+          bar.className = 'rounded-xl px-3.5 py-2.5 border text-xs flex flex-wrap items-center justify-between gap-3 bg-rose-500/15 border-rose-400/50 text-rose-200';
+          icon.textContent = '✕';
+          msg.textContent = state.message;
+          forceWrap.classList.remove('hidden');
+          forceWrap.classList.add('flex');
+        } else {
+          bar.className = 'rounded-xl px-3.5 py-2.5 border text-xs flex flex-wrap items-center justify-between gap-3 bg-amber-500/15 border-amber-400/45 text-amber-200';
+          icon.textContent = '⚠';
+          msg.textContent = state.message;
+        }
+      }
+
+      async function triggerNewSlugCheck(forceRefresh = false) {
+        const slugVal = document.getElementById('new-proj-slug').value.trim();
+        if (!slugVal) {
+          resetNewProjectVerifyBanner();
+          return null;
+        }
+
+        const token = ++newSlugLatestToken;
+        const resolvedBase = resolveProjectUrl(slugVal, '');
+        const indexUrl = resolveIndexHtmlUrl(resolvedBase);
+
+        renderNewProjectVerifyBanner({
+          status: 'checking',
+          message: `Checking ${indexUrl}...`
+        });
+
+        const result = await verifyProjectAndIndexHtml(slugVal, forceRefresh);
+        if (token === newSlugLatestToken) {
+          renderNewProjectVerifyBanner(result);
+        }
+        return result;
+      }
+
+      function getStatusPillHtml(indexUrl) {
+        const entry = verificationCache.get(indexUrl);
+        if (!entry || entry.status === 'checking') {
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-400/35 text-sky-300 font-mono-code text-[10px]" title="Checking ${escapeAttr(indexUrl)}">
+            <span class="spin-icon">⏳</span> Checking
+          </span>`;
+        }
+        if (entry.status === 'verified') {
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-mono-code text-[10px]" title="${escapeAttr(entry.message)}">
+            ✓ index.html
+          </span>`;
+        }
+        if (entry.status === 'missing') {
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-400/50 text-rose-300 font-mono-code text-[10px]" title="${escapeAttr(entry.message)}">
+            ✕ Missing
+          </span>`;
+        }
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/40 text-amber-300 font-mono-code text-[10px]" title="${escapeAttr(entry.message)}">
+          ⚠ Unverified
+        </span>`;
+      }
+
+      async function verifySingleDraftProject(idx, forceRefresh = true) {
+        const proj = draftConfig.projects[idx];
+        if (!proj) return;
+        const indexUrl = resolveIndexHtmlUrl(proj.url);
+        verificationCache.set(indexUrl, {
+          status: 'checking',
+          message: `Checking ${indexUrl}...`,
+          indexUrl,
+          timestamp: Date.now()
+        });
+        renderConfigProjectList();
+        await verifyProjectAndIndexHtml(proj.slug, forceRefresh);
+        renderConfigProjectList();
+      }
+
+      async function verifyAllDraftProjects(forceRefresh = true) {
+        if (!draftConfig || !draftConfig.projects.length) return;
+        draftConfig.projects.forEach(proj => {
+          const indexUrl = resolveIndexHtmlUrl(proj.url);
+          if (forceRefresh || !verificationCache.has(indexUrl)) {
+            verificationCache.set(indexUrl, {
+              status: 'checking',
+              message: `Checking ${indexUrl}...`,
+              indexUrl,
+              timestamp: Date.now()
+            });
+          }
+        });
+        renderConfigProjectList();
+
+        await Promise.all(
+          draftConfig.projects.map(proj => verifyProjectAndIndexHtml(proj.slug, forceRefresh))
+        );
+        if (!isConfigModalHidden()) {
+          renderConfigProjectList();
+        }
+      }
+
       function renderConfigProjectList() {
         const listEl = document.getElementById('cfg-project-list');
         const countEl = document.getElementById('cfg-project-count');
@@ -945,6 +1312,7 @@
         listEl.innerHTML = '';
 
         draftConfig.projects.forEach((proj, idx) => {
+          const indexUrl = resolveIndexHtmlUrl(proj.url);
           const row = document.createElement('div');
           row.className = 'bg-slate-950/75 border border-slate-800 rounded-xl p-3.5 grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center';
 
@@ -955,11 +1323,14 @@
                 class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-sky-400" />
             </div>
             <div class="md:col-span-3">
-              <label class="block text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Repo Slug or Full URL</label>
+              <div class="flex items-center justify-between mb-0.5">
+                <label class="text-[10px] uppercase tracking-wider text-slate-500">Repo Slug / URL</label>
+                ${getStatusPillHtml(indexUrl)}
+              </div>
               <input type="text" data-field="slug" data-idx="${idx}" value="${escapeAttr(proj.slug)}"
                 class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono-code text-sky-300 focus:outline-none focus:border-sky-400" />
             </div>
-            <div class="md:col-span-3">
+            <div class="md:col-span-2">
               <label class="block text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Subtitle</label>
               <input type="text" data-field="subtitle" data-idx="${idx}" value="${escapeAttr(proj.subtitle)}"
                 class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-sky-400" />
@@ -970,7 +1341,11 @@
                 title="Custom minutes (0 = skip in Auto-Cycle)"
                 class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono-code text-white focus:outline-none focus:border-sky-400" />
             </div>
-            <div class="md:col-span-2 flex items-center justify-end gap-1.5 pt-3 md:pt-4">
+            <div class="md:col-span-3 flex items-center justify-end gap-1.5 pt-3 md:pt-4">
+              <button type="button" data-action="recheck" data-idx="${idx}" title="Re-verify project & index.html"
+                class="px-2 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 font-mono-code text-[11px] font-semibold cursor-pointer">
+                Check
+              </button>
               <input type="color" data-field="accent" data-idx="${idx}" value="${proj.accent}" title="Accent Color"
                 class="w-8 h-8 bg-slate-900 border border-slate-700 rounded-lg p-0.5 cursor-pointer" />
               <button type="button" data-action="up" data-idx="${idx}" title="Move Up"
@@ -987,7 +1362,7 @@
 
         // Attach inline edit listeners
         listEl.querySelectorAll('input').forEach(inp => {
-          inp.addEventListener('change', (e) => {
+          inp.addEventListener('change', async (e) => {
             const idx = parseInt(e.target.dataset.idx, 10);
             const field = e.target.dataset.field;
             const proj = draftConfig.projects[idx];
@@ -998,6 +1373,7 @@
             } else if (field === 'slug') {
               proj.slug = e.target.value.trim();
               proj.url = resolveProjectUrl(proj.slug, '');
+              await verifySingleDraftProject(idx, true);
             } else {
               proj[field] = e.target.value;
             }
@@ -1005,10 +1381,12 @@
         });
 
         listEl.querySelectorAll('button[data-action]').forEach(btn => {
-          btn.addEventListener('click', (e) => {
+          btn.addEventListener('click', async (e) => {
             const idx = parseInt(e.currentTarget.dataset.idx, 10);
             const action = e.currentTarget.dataset.action;
-            if (action === 'up' && idx > 0) {
+            if (action === 'recheck') {
+              await verifySingleDraftProject(idx, true);
+            } else if (action === 'up' && idx > 0) {
               [draftConfig.projects[idx - 1], draftConfig.projects[idx]] = [draftConfig.projects[idx], draftConfig.projects[idx - 1]];
               renderConfigProjectList();
             } else if (action === 'down' && idx < draftConfig.projects.length - 1) {
@@ -1026,7 +1404,7 @@
         });
       }
 
-      function addDraftProject() {
+      async function addDraftProject(bypassMissingWarning = false) {
         const slugInput = document.getElementById('new-proj-slug');
         const titleInput = document.getElementById('new-proj-title');
         const subInput = document.getElementById('new-proj-subtitle');
@@ -1038,6 +1416,16 @@
           showToast('Enter a project repo slug or URL first.');
           slugInput.focus();
           return;
+        }
+
+        // Verify existence & index.html before adding unless user explicitly clicked "Add Anyway"
+        if (!bypassMissingWarning) {
+          const check = await triggerNewSlugCheck(false);
+          if (check && check.status === 'missing') {
+            showToast('Project or index.html was not found (404). Fix the name or click "Add Anyway".');
+            slugInput.focus();
+            return;
+          }
         }
 
         const newProj = normalizeProject({
@@ -1054,6 +1442,7 @@
         titleInput.value = '';
         subInput.value = '';
         minsInput.value = '30';
+        resetNewProjectVerifyBanner();
 
         renderConfigProjectList();
         showToast(`Added "${newProj.title}"`);
@@ -1098,7 +1487,6 @@
         });
         document.getElementById('live-date').textContent = dateStr;
 
-        // ISO Week & Julian Day
         const startOfYear = new Date(now.getFullYear(), 0, 1);
         const dayOfYear = Math.floor((now - startOfYear) / 86400000) + 1;
         const weekNum = Math.ceil((dayOfYear + startOfYear.getDay()) / 7);
@@ -1106,7 +1494,6 @@
       }
 
       async function fetchWeather() {
-        // Buckhall / Manassas, VA (38.79, -77.52)
         const url = 'https://api.open-meteo.com/v1/forecast?latitude=38.79&longitude=-77.52&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=America%2FNew_York&forecast_days=1';
         try {
           const res = await fetch(url);
@@ -1166,7 +1553,7 @@
         clearTimeout(el._t);
         el._t = setTimeout(() => {
           el.style.opacity = '0';
-        }, 2600);
+        }, 3000);
       }
 
       function escapeHtml(str) {
@@ -1183,12 +1570,10 @@
 
       /* -------------------- KEYBOARD & REMOTE D-PAD -------------------- */
       document.addEventListener('keydown', (e) => {
-        // Reset idle countdown on any keypress
         if (!kioskActive && isConfigModalHidden()) {
           resetIdleTimer();
         }
 
-        // Handle Kiosk Overlay shortcuts
         if (kioskActive) {
           revealKioskHud();
           if (e.key === 'Escape' || e.key === 'Backspace') {
@@ -1204,7 +1589,6 @@
           return;
         }
 
-        // Handle Config Modal shortcuts
         if (!isConfigModalHidden()) {
           if (e.key === 'Escape') {
             e.preventDefault();
@@ -1213,7 +1597,6 @@
           return;
         }
 
-        // Ignore shortcuts if typing inside an input
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
 
         const cols = config.projects.length >= 5 ? 3 : 2;
@@ -1243,10 +1626,32 @@
       document.getElementById('btn-open-config').addEventListener('click', openConfigModal);
       document.getElementById('btn-close-config').addEventListener('click', closeConfigModal);
       document.getElementById('btn-start-cycle').addEventListener('click', () => startAutoCycle(0));
-      document.getElementById('btn-add-project').addEventListener('click', addDraftProject);
+      document.getElementById('btn-add-project').addEventListener('click', () => addDraftProject(false));
+      document.getElementById('btn-force-add-project').addEventListener('click', () => addDraftProject(true));
+      document.getElementById('btn-verify-new-project').addEventListener('click', () => triggerNewSlugCheck(true));
+      document.getElementById('btn-check-all-projects').addEventListener('click', () => verifyAllDraftProjects(true));
       document.getElementById('btn-save-config').addEventListener('click', () => commitDraftConfig(false));
       document.getElementById('btn-save-and-cycle').addEventListener('click', () => commitDraftConfig(true));
       document.getElementById('cfg-timing-mode').addEventListener('change', syncTimingModeInputs);
+
+      // Debounced automatic verification as user types in the Add Project slug input
+      document.getElementById('new-proj-slug').addEventListener('input', () => {
+        clearTimeout(newSlugDebounceTimer);
+        const val = document.getElementById('new-proj-slug').value.trim();
+        if (!val) {
+          resetNewProjectVerifyBanner();
+          return;
+        }
+        newSlugDebounceTimer = setTimeout(() => {
+          triggerNewSlugCheck(false);
+        }, 650);
+      });
+
+      document.getElementById('new-proj-slug').addEventListener('blur', () => {
+        clearTimeout(newSlugDebounceTimer);
+        const val = document.getElementById('new-proj-slug').value.trim();
+        if (val) triggerNewSlugCheck(false);
+      });
 
       // Kiosk HUD controls
       document.getElementById('kiosk-btn-pause').addEventListener('click', togglePauseKiosk);
@@ -1295,6 +1700,7 @@
           document.getElementById('cfg-crt-mode').checked = draftConfig.crtMode;
           syncTimingModeInputs();
           renderConfigProjectList();
+          verifyAllDraftProjects(true);
           document.getElementById('import-json-box').classList.add('hidden');
           showToast('JSON imported! Click Save Changes to apply.');
         } catch (err) {
@@ -1311,10 +1717,10 @@
         document.getElementById('cfg-crt-mode').checked = draftConfig.crtMode;
         syncTimingModeInputs();
         renderConfigProjectList();
+        verifyAllDraftProjects(true);
         showToast('Defaults restored (click Save Changes).');
       });
 
-      // Reset idle countdown on mouse movement
       document.addEventListener('mousemove', () => {
         if (!kioskActive && isConfigModalHidden()) resetIdleTimer();
       }, { passive: true });
@@ -1333,7 +1739,6 @@
           if (document.visibilityState === 'visible') initWakeLock();
         });
 
-        // Support optional ?autostart=1 query param for immediate kiosk boot
         const params = new URLSearchParams(window.location.search);
         if (params.get('autostart') === '1') {
           startAutoCycle(0);
