@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE-MERG // TV Project Launcher</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #060913;
+      --bg-radial-1: #162238;
+      --bg-radial-2: #0b1120;
+      --panel-bg: rgba(15, 23, 42, 0.72);
+      --panel-hover: rgba(23, 35, 62, 0.88);
+      --border-subtle: rgba(148, 163, 184, 0.2);
+      --border-bright: rgba(148, 163, 184, 0.38);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-primary: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 18% 12%, var(--bg-radial-1) 0%, transparent 48%),
+        radial-gradient(circle at 84% 85%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+        linear-gradient(160deg, var(--bg-radial-2) 0%, var(--bg-base) 100%);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Glass Panels matching Command Dashboard */
+    .glass-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Project Card Styling & TV D-Pad Focus Ring */
+    .project-card {
+      position: relative;
+      background: linear-gradient(145deg, rgba(19, 30, 54, 0.84) 0%, rgba(11, 17, 32, 0.88) 100%);
+      border: 2px solid rgba(148, 163, 184, 0.18);
+      border-radius: 22px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.22s ease,
+                  box-shadow 0.22s ease,
+                  background 0.22s ease;
+      cursor: pointer;
+      outline: none;
+      overflow: hidden;
+    }
+
+    .project-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 15% 15%, var(--card-accent-soft, rgba(56, 189, 248, 0.16)), transparent 62%);
+      opacity: 0.65;
+      transition: opacity 0.22s ease;
+      pointer-events: none;
+    }
+
+    .project-card:hover,
+    .project-card.tv-focused {
+      transform: translateY(-4px) scale(1.018);
+      border-color: var(--card-accent, #38bdf8);
+      background: linear-gradient(145deg, rgba(26, 41, 72, 0.94) 0%, rgba(13, 21, 40, 0.96) 100%);
+      box-shadow:
+        0 24px 55px rgba(0, 0, 0, 0.65),
+        0 0 0 3px var(--card-accent-ring, rgba(56, 189, 248, 0.35)),
+        0 0 36px var(--card-accent-glow, rgba(56, 189, 248, 0.25));
+      z-index: 10;
+    }
+
+    .project-card:hover::before,
+    .project-card.tv-focused::before {
+      opacity: 1;
+    }
+
+    .project-card.is-skipped {
+      opacity: 0.72;
+    }
+    .project-card.is-skipped:hover,
+    .project-card.is-skipped.tv-focused {
+      opacity: 1;
+    }
+
+    /* Optional Retro CRT / HUD Scanline Overlay */
+    body.crt-mode::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.24) 50%),
+        radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.45) 100%);
+      background-size: 100% 4px, 100% 100%;
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    /* Custom Scrollbar for Grids & Modals */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+
+    /* Kiosk Overlay HUD Auto-Hide */
+    #kiosk-hud {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    #kiosk-hud.hud-hidden {
+      opacity: 0;
+      transform: translate(-50%, 24px);
+      pointer-events: none;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.86); }
+    }
+    .pulse-dot {
+      animation: pulseGlow 1.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between p-6 lg:p-8">
+
+  <!-- ==================== TOP HEADER BAR ==================== -->
+  <header class="glass-panel rounded-2xl px-7 py-4 flex items-center justify-between gap-6 shrink-0">
+    <!-- Left: Brand & Cycle Status -->
+    <div class="flex items-center gap-4 min-w-[340px]">
+      <div class="w-12 h-12 rounded-xl bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-400 shadow-inner">
+        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="20" height="14" rx="2.5" />
+          <path d="M8 21h8M12 17v4" stroke-linecap="round" />
+          <path d="M7 10l3 3 7-7" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2.5">
+          <h1 class="text-xl font-extrabold tracking-wider uppercase text-slate-50">Project Launcher</h1>
+          <span class="text-xs font-mono-code px-2 py-0.5 rounded-md bg-slate-800/90 border border-slate-700 text-slate-400">THE-MERG</span>
+        </div>
+        <div class="mt-1.5 flex items-center gap-2.5">
+          <span id="header-cycle-pill" class="inline-flex items-center gap-2 text-xs font-mono-code font-semibold px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300">
+            <span id="header-cycle-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="header-cycle-text">MANUAL LAUNCH MODE</span>
+          </span>
+          <span id="idle-countdown-badge" class="hidden text-xs font-mono-code font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300">
+            AUTO-START IN <span id="idle-seconds-left">30</span>s
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: Live Clock, Date & Julian/Week -->
+    <div class="text-center flex-1">
+      <div id="live-clock" class="font-mono-code text-4xl lg:text-5xl font-bold tracking-tight text-white leading-none">
+        12:00:00 <span class="text-2xl text-sky-400 font-semibold">AM</span>
+      </div>
+      <div class="mt-1.5 flex items-center justify-center gap-3 text-sm lg:text-base text-slate-300 font-medium">
+        <span id="live-date">Monday, December 14, 2026</span>
+        <span class="text-slate-600">•</span>
+        <span id="live-meta" class="font-mono-code text-xs lg:text-sm text-slate-400">WK 51 • DAY 348</span>
+      </div>
+    </div>
+
+    <!-- Right: Live Weather + Quick Controls -->
+    <div class="flex items-center justify-end gap-4 min-w-[380px]">
+      <!-- Weather Pill -->
+      <div class="flex items-center gap-3.5 px-4 py-2 rounded-xl bg-slate-900/65 border border-slate-700/60">
+        <div id="weather-icon" class="text-3xl leading-none">⛅</div>
+        <div>
+          <div class="flex items-baseline gap-2">
+            <span id="weather-temp" class="text-2xl font-bold text-white font-mono-code">--°</span>
+            <span id="weather-cond" class="text-xs font-semibold uppercase tracking-wide text-sky-300">Loading...</span>
+          </div>
+          <div class="text-xs text-slate-400 font-mono-code flex items-center gap-2">
+            <span>Buckhall, VA</span>
+            <span>•</span>
+            <span id="weather-hl">H:--° L:--°</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <button id="btn-start-cycle" type="button" title="Start Auto-Cycle Kiosk"
+        class="h-12 px-4 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-200 font-semibold text-sm flex items-center gap-2 transition cursor-pointer">
+        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <span>Auto-Cycle</span>
+      </button>
+
+      <button id="btn-open-config" type="button" title="Configure Projects & Auto-Cycle (Shortcut: C)"
+        class="h-12 px-4 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 border border-slate-600/60 text-slate-100 font-semibold text-sm flex items-center gap-2 transition cursor-pointer">
+        <svg class="w-5 h-5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+        <span>Config</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN PROJECT SELECTION GRID ==================== -->
+  <main class="flex-1 flex flex-col justify-center py-6 overflow-hidden">
+    <div id="project-grid" class="grid gap-6 w-full max-w-[1760px] mx-auto px-2 overflow-y-auto max-h-full py-2">
+      <!-- Project cards dynamically rendered here -->
+    </div>
+  </main>
+
+  <!-- ==================== BOTTOM REMOTE HINTS & FOOTER ==================== -->
+  <footer class="glass-panel rounded-2xl px-6 py-3 flex items-center justify-between text-xs text-slate-400 shrink-0">
+    <div class="flex items-center gap-6">
+      <span class="flex items-center gap-2">
+        <kbd class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200 font-mono-code">◀ ▲ ▼ ▶</kbd>
+        <span>D-Pad Navigate</span>
+      </span>
+      <span class="flex items-center gap-2">
+        <kbd class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200 font-mono-code">ENTER</kbd>
+        <span>Launch App</span>
+      </span>
+      <span class="flex items-center gap-2">
+        <kbd class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200 font-mono-code">C</kbd>
+        <span>Configure Projects &amp; Timers</span>
+      </span>
+    </div>
+    <div class="flex items-center gap-4 font-mono-code">
+      <span id="wake-lock-status" class="text-slate-500">WAKE-LOCK: READY</span>
+      <span class="text-slate-600">|</span>
+      <span id="cycle-summary-footer" class="text-sky-300/90">CYCLE: 30m UNIFORM</span>
+    </div>
+  </footer>
+
+  <!-- ==================== FULLSCREEN AUTO-CYCLE KIOSK OVERLAY ==================== -->
+  <div id="kiosk-overlay" class="fixed inset-0 z-50 bg-black hidden flex-col">
+    <iframe id="kiosk-frame" src="about:blank" class="w-full h-full border-0" allow="autoplay; fullscreen"></iframe>
+
+    <!-- Floating Auto-Hiding Control Pill -->
+    <div id="kiosk-hud" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 glass-panel rounded-full px-5 py-2.5 flex items-center gap-4 shadow-2xl border border-slate-600/70">
+      <div class="flex items-center gap-2.5 pr-3 border-r border-slate-700">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span>
+        <span class="text-xs font-mono-code uppercase tracking-wider text-slate-400">Auto-Cycle</span>
+        <span id="kiosk-current-title" class="text-sm font-bold text-white">Command Dashboard</span>
+      </div>
+
+      <div class="font-mono-code text-base font-bold text-sky-400 px-2" id="kiosk-timer-display">30:00</div>
+
+      <div class="flex items-center gap-2 pl-2 border-l border-slate-700">
+        <button id="kiosk-btn-pause" type="button" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-600 transition cursor-pointer">
+          Pause
+        </button>
+        <button id="kiosk-btn-next" type="button" class="px-3 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/35 text-xs font-semibold text-sky-200 border border-sky-400/40 transition cursor-pointer">
+          Next ⏭
+        </button>
+        <button id="kiosk-btn-exit" type="button" class="px-3 py-1.5 rounded-full bg-rose-500/20 hover:bg-rose-500/35 text-xs font-semibold text-rose-200 border border-rose-400/40 transition cursor-pointer">
+          ✕ Menu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIGURATION MODAL ==================== -->
+  <div id="config-modal" class="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-6">
+    <div class="glass-panel rounded-3xl w-full max-w-5xl max-h-[90vh] flex flex-col border border-slate-600/60 shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-7 py-5 border-b border-slate-700/70 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2.5">
+            <span class="text-sky-400">⚙</span> TV Launcher &amp; Auto-Cycle Configuration
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Manage GitHub Pages projects (<span class="font-mono-code text-slate-300">the-merg.github.io/&lt;project&gt;/</span>) and kiosk rotation timers.</p>
+        </div>
+        <button id="btn-close-config" type="button" class="w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-lg font-bold border border-slate-600/60 cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-7 overflow-y-auto space-y-7 flex-1">
+        <!-- Section 1: Auto-Cycle & Kiosk Settings -->
+        <section class="bg-slate-900/60 border border-slate-700/60 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-sky-400">Auto-Cycle Kiosk Mode</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Automatically rotate between projects in fullscreen mode without manual input.</p>
+            </div>
+            <label class="inline-flex items-center gap-3 cursor-pointer bg-slate-800/90 px-4 py-2 rounded-xl border border-slate-600/60">
+              <input id="cfg-cycle-enabled" type="checkbox" class="w-5 h-5 accent-sky-400 rounded cursor-pointer" />
+              <span class="text-sm font-semibold text-white">Enable Auto-Cycle</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            <!-- Duration Mode -->
+            <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Timing Mode</label>
+              <select id="cfg-timing-mode" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400">
+                <option value="uniform">Uniform Time (All Projects)</option>
+                <option value="custom">Custom Time Per Project (0 = Skip)</option>
+              </select>
+            </div>
+
+            <!-- Uniform Default Minutes -->
+            <div id="uniform-minutes-wrap" class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Default Duration (Minutes)</label>
+              <input id="cfg-uniform-minutes" type="number" min="1" max="1440" value="30"
+                class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white font-mono-code focus:outline-none focus:border-sky-400" />
+            </div>
+
+            <!-- Idle Auto-Start Seconds -->
+            <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Idle Auto-Start on Menu (Sec)</label>
+              <input id="cfg-idle-seconds" type="number" min="0" max="3600" value="0" placeholder="0 = Manual Start Only"
+                class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white font-mono-code focus:outline-none focus:border-sky-400" />
+              <p class="text-[11px] text-slate-500 mt-1">0 = Off. If &gt; 0 &amp; Auto-Cycle is enabled, starts after idle timeout.</p>
+            </div>
+          </div>
+
+          <!-- Visual CRT Toggle -->
+          <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+            <span class="text-xs text-slate-400">Optional subtle CRT scanlines &amp; vignette overlay on launcher menu</span>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-200">
+              <input id="cfg-crt-mode" type="checkbox" class="w-4 h-4 accent-sky-400 rounded cursor-pointer" />
+              <span>CRT Scanline Overlay</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Section 2: Add New Project -->
+        <section class="bg-slate-900/60 border border-slate-700/60 rounded-2xl p-5 space-y-4">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-400">+ Add Project to Menu</h3>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <div class="md:col-span-3">
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Project Slug / Repo Name *</label>
+              <input id="new-proj-slug" type="text" placeholder="e.g. prevue-max"
+                class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white font-mono-code focus:outline-none focus:border-sky-400" />
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Display Title (Optional)</label>
+              <input id="new-proj-title" type="text" placeholder="e.g. Prevue Channel"
+                class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Subtitle / Description</label>
+              <input id="new-proj-subtitle" type="text" placeholder="e.g. 1992 Retro TV Guide"
+                class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
+            </div>
+            <div class="md:col-span-1">
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Mins</label>
+              <input id="new-proj-mins" type="number" min="0" max="1440" value="30" title="Custom cycle minutes (0 = Skip)"
+                class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2.5 py-2 text-sm text-white font-mono-code focus:outline-none focus:border-sky-400" />
+            </div>
+            <div class="md:col-span-2 flex gap-2">
+              <input id="new-proj-color" type="color" value="#38bdf8" title="Card Accent Color"
+                class="w-11 h-9 bg-slate-800 border border-slate-600 rounded-lg p-1 cursor-pointer" />
+              <button id="btn-add-project" type="button"
+                class="flex-1 h-9 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition cursor-pointer">
+                Add
+              </button>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500">
+            Entering a repo slug like <span class="font-mono-code text-slate-300">lcp-house</span> automatically links to <span class="font-mono-code text-slate-300">https://the-merg.github.io/lcp-house/</span> (or paste a full <span class="font-mono-code text-slate-300">https://...</span> URL directly).
+          </p>
+        </section>
+
+        <!-- Section 3: Configured Projects List -->
+        <section class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Configured Projects (<span id="cfg-project-count">2</span>)</h3>
+            <span class="text-xs text-slate-400">Set Custom Minutes to <strong class="text-amber-300">0</strong> to skip a project during Auto-Cycle</span>
+          </div>
+          <div id="cfg-project-list" class="space-y-2.5">
+            <!-- Editable rows rendered here -->
+          </div>
+        </section>
+
+        <!-- Section 4: Backup & Restore JSON -->
+        <section class="bg-slate-900/60 border border-slate-700/60 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs text-slate-400">
+            <strong class="text-slate-200">Portable Config Backup:</strong> Export or restore your project list and timers as JSON.
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button id="btn-export-json" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-200 cursor-pointer">
+              📋 Copy JSON
+            </button>
+            <button id="btn-import-json" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-200 cursor-pointer">
+              📥 Import JSON
+            </button>
+            <button id="btn-reset-defaults" type="button" class="px-3.5 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-xs font-semibold text-rose-200 cursor-pointer">
+              ↺ Reset Defaults
+            </button>
+          </div>
+        </section>
+
+        <!-- Inline Import Box (Hidden by default) -->
+        <div id="import-json-box" class="hidden bg-slate-950/90 border border-sky-500/40 rounded-2xl p-4 space-y-3">
+          <label class="block text-xs font-semibold text-sky-300">Paste Configuration JSON below:</label>
+          <textarea id="import-json-textarea" rows="4" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs font-mono-code text-slate-200 focus:outline-none focus:border-sky-400" placeholder='{"projects":[...]}'></textarea>
+          <div class="flex justify-end gap-2">
+            <button id="btn-cancel-import" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300 cursor-pointer">Cancel</button>
+            <button id="btn-apply-import" type="button" class="px-4 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold text-xs cursor-pointer">Apply Config</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-7 py-4 border-t border-slate-700/70 bg-slate-900/70 flex items-center justify-between shrink-0">
+        <span id="config-toast" class="text-xs font-mono-code text-emerald-400 opacity-0 transition-opacity">Saved!</span>
+        <div class="flex items-center gap-3">
+          <button id="btn-save-and-cycle" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-semibold text-sm cursor-pointer">
+            Save &amp; Start Auto-Cycle
+          </button>
+          <button id="btn-save-config" type="button" class="px-6 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm shadow-lg shadow-sky-500/25 cursor-pointer">
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="global-toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-[100] px-5 py-2.5 rounded-full bg-slate-900/95 border border-sky-400/50 text-sm font-semibold text-sky-200 shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200">
+    Notification
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'the_merg_project_menu_v1';
+      const GITHUB_BASE = 'https://the-merg.github.io/';
+
+      const DEFAULT_CONFIG = {
+        cycleEnabled: false,
+        timingMode: 'uniform', // 'uniform' | 'custom'
+        uniformMinutes: 30,
+        idleAutoStartSeconds: 0,
+        crtMode: false,
+        projects: [
+          {
+            id: 'proj_command_dashboard',
+            slug: 'command-dashboard',
+            title: 'Command Dashboard',
+            subtitle: 'Personal Schedule, Tasks, On-Call & Local Weather',
+            url: 'https://the-merg.github.io/command-dashboard/',
+            accent: '#38bdf8',
+            icon: 'dashboard',
+            minutes: 30
+          },
+          {
+            id: 'proj_wopr_norad',
+            slug: 'wopr-norad',
+            title: 'WOPR // NORAD',
+            subtitle: 'Tactical Defense & Global Simulation Console',
+            url: 'https://the-merg.github.io/wopr-norad/',
+            accent: '#f59e0b',
+            icon: 'radar',
+            minutes: 30
+          }
+        ]
+      };
+
+      let config = loadConfig();
+      let focusedIndex = 0;
+
+      // Kiosk Auto-Cycle Runtime State
+      let kioskActive = false;
+      let kioskPaused = false;
+      let kioskQueue = [];
+      let kioskQueueIdx = 0;
+      let kioskRemainingSeconds = 0;
+      let kioskIntervalId = null;
+      let hudHideTimeout = null;
+
+      // Idle Auto-Start State
+      let idleSecondsRemaining = 0;
+      let idleTimerId = null;
+
+      /* -------------------- CONFIG PERSISTENCE -------------------- */
+      function loadConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(DEFAULT_CONFIG);
+          const parsed = JSON.parse(raw);
+          return {
+            cycleEnabled: Boolean(parsed.cycleEnabled),
+            timingMode: parsed.timingMode === 'custom' ? 'custom' : 'uniform',
+            uniformMinutes: Math.max(1, parseInt(parsed.uniformMinutes, 10) || 30),
+            idleAutoStartSeconds: Math.max(0, parseInt(parsed.idleAutoStartSeconds, 10) || 0),
+            crtMode: Boolean(parsed.crtMode),
+            projects: Array.isArray(parsed.projects) && parsed.projects.length > 0
+              ? parsed.projects.map(normalizeProject)
+              : structuredClone(DEFAULT_CONFIG.projects)
+          };
+        } catch (err) {
+          console.warn('Config load error, using defaults:', err);
+          return structuredClone(DEFAULT_CONFIG);
+        }
+      }
+
+      function saveConfig() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+        } catch (err) {
+          console.error('Failed to save config:', err);
+        }
+      }
+
+      function normalizeProject(p, idx = 0) {
+        const cleanSlug = (p.slug || '').trim().replace(/^\/+|\/+$/g, '');
+        const resolvedUrl = resolveProjectUrl(cleanSlug, p.url);
+        const displayTitle = (p.title || '').trim() || formatSlugTitle(cleanSlug || 'Project');
+        return {
+          id: p.id || ('proj_' + Date.now() + '_' + idx),
+          slug: cleanSlug || displayTitle.toLowerCase().replace(/[^a-z0-9-]+/g, '-'),
+          title: displayTitle,
+          subtitle: (p.subtitle || '').trim() || 'Interactive TV Web Application',
+          url: resolvedUrl,
+          accent: /^#[0-9A-Fa-f]{6}$/.test(p.accent || '') ? p.accent : '#38bdf8',
+          icon: p.icon || guessIconFromSlug(cleanSlug),
+          minutes: Math.max(0, parseInt(p.minutes, 10) || 0)
+        };
+      }
+
+      function resolveProjectUrl(slug, explicitUrl) {
+        const rawUrl = (explicitUrl || '').trim();
+        if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
+        if (/^https?:\/\//i.test(slug)) return slug;
+        const clean = slug.replace(/^\/+|\/+$/g, '');
+        return `${GITHUB_BASE}${clean}/`;
+      }
+
+      function formatSlugTitle(slug) {
+        return slug
+          .replace(/^https?:\/\/[^/]+\//i, '')
+          .replace(/\/+$/, '')
+          .split(/[-_]+/)
+          .filter(Boolean)
+          .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(' ');
+      }
+
+      function guessIconFromSlug(slug) {
+        const s = (slug || '').toLowerCase();
+        if (s.includes('wopr') || s.includes('norad') || s.includes('radar')) return 'radar';
+        if (s.includes('command') || s.includes('dash') || s.includes('cal')) return 'dashboard';
+        if (s.includes('lcp') || s.includes('house') || s.includes('home')) return 'house';
+        if (s.includes('prevue') || s.includes('tv') || s.includes('max')) return 'tv';
+        if (s.includes('elite') || s.includes('space') || s.includes('star')) return 'rocket';
+        if (s.includes('reef') || s.includes('ocean') || s.includes('fish')) return 'waves';
+        return 'app';
+      }
+
+      function getProjectIconSvg(type) {
+        switch (type) {
+          case 'dashboard':
+            return `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="3" y="4" width="18" height="17" rx="3" />
+              <path d="M3 9h18M8 2v4M16 2v4M8 13h3M14 13h2M8 17h5" stroke-linecap="round" />
+            </svg>`;
+          case 'radar':
+            return `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="5" stroke-dasharray="2 2" />
+              <path d="M12 12l6.2-6.2M12 3v2M21 12h-2M12 19v2M3 12h2" stroke-linecap="round" />
+              <circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" />
+            </svg>`;
+          case 'house':
+            return `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linejoin="round" />
+            </svg>`;
+          case 'tv':
+            return `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="2" y="7" width="20" height="14" rx="2.5" />
+              <path d="M17 2l-5 5-5-5" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="18" cy="12" r="1" fill="currentColor" />
+              <circle cx="18" cy="16" r="1" fill="currentColor" />
+            </svg>`;
+          case 'rocket':
+            return `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+              <path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+            </svg>`;
+          default:
+            return `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <polygon points="12 2 2 7 12 12 22 7 12 2" stroke-linejoin="round" />
+              <polyline points="2 17 12 22 22 17" stroke-linejoin="round" />
+              <polyline points="2 12 12 17 22 12" stroke-linejoin="round" />
+            </svg>`;
+        }
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean, 16);
+        const r = (num >> 16) & 255;
+        const g = (num >> 8) & 255;
+        const b = num & 255;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      /* -------------------- RENDER PROJECT GRID -------------------- */
+      function renderProjectGrid() {
+        const grid = document.getElementById('project-grid');
+        grid.innerHTML = '';
+
+        const count = config.projects.length;
+        // Adaptive TV grid columns based on project count
+        if (count <= 2) {
+          grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-[1620px] mx-auto px-4 overflow-y-auto max-h-full py-3';
+        } else if (count <= 4) {
+          grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-[1680px] mx-auto px-4 overflow-y-auto max-h-full py-2';
+        } else {
+          grid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-[1760px] mx-auto px-4 overflow-y-auto max-h-full py-2';
+        }
+
+        if (focusedIndex >= count) focusedIndex = Math.max(0, count - 1);
+
+        config.projects.forEach((proj, idx) => {
+          const isCustom = config.timingMode === 'custom';
+          const effectiveMins = isCustom ? proj.minutes : config.uniformMinutes;
+          const isSkipped = isCustom && proj.minutes === 0;
+
+          const card = document.createElement('div');
+          card.className = `project-card p-7 lg:p-8 flex flex-col justify-between min-h-[245px] lg:min-h-[280px] ${idx === focusedIndex ? 'tv-focused' : ''} ${isSkipped ? 'is-skipped' : ''}`;
+          card.tabIndex = 0;
+          card.dataset.index = String(idx);
+          card.style.setProperty('--card-accent', proj.accent);
+          card.style.setProperty('--card-accent-soft', hexToRgba(proj.accent, 0.18));
+          card.style.setProperty('--card-accent-ring', hexToRgba(proj.accent, 0.38));
+          card.style.setProperty('--card-accent-glow', hexToRgba(proj.accent, 0.28));
+
+          const cycleBadgeHtml = isSkipped
+            ? `<span class="font-mono-code text-xs font-bold px-3 py-1 rounded-full bg-slate-800/95 border border-slate-600/80 text-slate-400">CYCLE: SKIP (0m)</span>`
+            : `<span class="font-mono-code text-xs font-bold px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 text-slate-200">⏱ ${effectiveMins}m</span>`;
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-4 relative z-10">
+              <div class="w-16 h-16 rounded-2xl flex items-center justify-center border shadow-lg shrink-0"
+                   style="background: ${hexToRgba(proj.accent, 0.14)}; border-color: ${hexToRgba(proj.accent, 0.42)}; color: ${proj.accent};">
+                ${getProjectIconSvg(proj.icon)}
+              </div>
+              <div class="flex items-center gap-2">
+                ${cycleBadgeHtml}
+              </div>
+            </div>
+
+            <div class="my-5 relative z-10">
+              <h2 class="text-2xl lg:text-3xl font-extrabold tracking-tight text-white">${escapeHtml(proj.title)}</h2>
+              <p class="text-sm lg:text-base text-slate-300 mt-1.5 line-clamp-2">${escapeHtml(proj.subtitle)}</p>
+            </div>
+
+            <div class="pt-4 border-t border-slate-700/50 flex items-center justify-between gap-3 relative z-10">
+              <span class="font-mono-code text-xs text-slate-400 truncate">${escapeHtml(proj.url.replace(/^https?:\/\//, ''))}</span>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-xl transition"
+                    style="background: ${hexToRgba(proj.accent, 0.18)}; color: ${proj.accent}; border: 1px solid ${hexToRgba(proj.accent, 0.4)};">
+                <span>Launch</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </div>
+          `;
+
+          card.addEventListener('click', () => {
+            setFocusedCard(idx);
+            launchProjectDirect(proj);
+          });
+
+          card.addEventListener('mouseenter', () => {
+            setFocusedCard(idx, false);
+          });
+
+          grid.appendChild(card);
+        });
+
+        updateHeaderStatusUI();
+      }
+
+      function setFocusedCard(index, scrollIntoView = true) {
+        const cards = document.querySelectorAll('.project-card');
+        if (!cards.length) return;
+        focusedIndex = ((index % cards.length) + cards.length) % cards.length;
+        cards.forEach((c, i) => {
+          c.classList.toggle('tv-focused', i === focusedIndex);
+        });
+        if (scrollIntoView && cards[focusedIndex]) {
+          cards[focusedIndex].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+
+      function launchProjectDirect(proj) {
+        stopIdleTimer();
+        showToast(`Launching ${proj.title}...`);
+        setTimeout(() => {
+          window.location.href = proj.url;
+        }, 140);
+      }
+
+      function updateHeaderStatusUI() {
+        document.body.classList.toggle('crt-mode', config.crtMode);
+
+        const pill = document.getElementById('header-cycle-pill');
+        const dot = document.getElementById('header-cycle-dot');
+        const text = document.getElementById('header-cycle-text');
+        const footerSummary = document.getElementById('cycle-summary-footer');
+
+        const activeProjects = getActiveCycleProjects();
+        const modeDesc = config.timingMode === 'custom'
+          ? `CUSTOM (${activeProjects.length} ACTIVE)`
+          : `${config.uniformMinutes}m UNIFORM`;
+
+        if (config.cycleEnabled) {
+          pill.className = 'inline-flex items-center gap-2 text-xs font-mono-code font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300';
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 pulse-dot';
+          text.textContent = `AUTO-CYCLE: ON • ${modeDesc}`;
+        } else {
+          pill.className = 'inline-flex items-center gap-2 text-xs font-mono-code font-semibold px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300';
+          dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+          text.textContent = `MANUAL MODE • ${modeDesc}`;
+        }
+
+        footerSummary.textContent = `CYCLE: ${modeDesc}`;
+      }
+
+      /* -------------------- AUTO-CYCLE KIOSK ENGINE -------------------- */
+      function getActiveCycleProjects() {
+        if (config.timingMode === 'custom') {
+          return config.projects.filter(p => (parseInt(p.minutes, 10) || 0) > 0);
+        }
+        return config.projects.slice();
+      }
+
+      function startAutoCycle(startAtIndex = 0) {
+        const queue = getActiveCycleProjects();
+        if (!queue.length) {
+          showToast('All projects are set to 0 mins (Skipped). Adjust timers in Config.');
+          return;
+        }
+
+        stopIdleTimer();
+        kioskQueue = queue;
+        kioskQueueIdx = startAtIndex % kioskQueue.length;
+        kioskActive = true;
+        kioskPaused = false;
+
+        document.getElementById('kiosk-btn-pause').textContent = 'Pause';
+        document.getElementById('kiosk-overlay').classList.remove('hidden');
+        document.getElementById('kiosk-overlay').classList.add('flex');
+
+        loadKioskSlide(kioskQueueIdx);
+        revealKioskHud();
+
+        if (kioskIntervalId) clearInterval(kioskIntervalId);
+        kioskIntervalId = setInterval(() => {
+          if (!kioskActive || kioskPaused) return;
+          kioskRemainingSeconds--;
+          updateKioskTimerDisplay();
+          if (kioskRemainingSeconds <= 0) {
+            nextKioskProject();
+          }
+        }, 1000);
+      }
+
+      function loadKioskSlide(idx) {
+        kioskQueueIdx = ((idx % kioskQueue.length) + kioskQueue.length) % kioskQueue.length;
+        const proj = kioskQueue[kioskQueueIdx];
+        const mins = config.timingMode === 'custom'
+          ? Math.max(1, parseInt(proj.minutes, 10) || 1)
+          : Math.max(1, parseInt(config.uniformMinutes, 10) || 30);
+
+        kioskRemainingSeconds = mins * 60;
+        document.getElementById('kiosk-current-title').textContent = `${proj.title} (${kioskQueueIdx + 1}/${kioskQueue.length})`;
+        updateKioskTimerDisplay();
+
+        const frame = document.getElementById('kiosk-frame');
+        frame.src = proj.url;
+        revealKioskHud();
+      }
+
+      function nextKioskProject() {
+        if (!kioskActive || !kioskQueue.length) return;
+        loadKioskSlide(kioskQueueIdx + 1);
+      }
+
+      function togglePauseKiosk() {
+        kioskPaused = !kioskPaused;
+        const btn = document.getElementById('kiosk-btn-pause');
+        btn.textContent = kioskPaused ? 'Resume' : 'Pause';
+        btn.classList.toggle('bg-amber-500/30', kioskPaused);
+        btn.classList.toggle('text-amber-200', kioskPaused);
+        revealKioskHud();
+      }
+
+      function exitKioskMode() {
+        kioskActive = false;
+        kioskPaused = false;
+        if (kioskIntervalId) {
+          clearInterval(kioskIntervalId);
+          kioskIntervalId = null;
+        }
+        const frame = document.getElementById('kiosk-frame');
+        frame.src = 'about:blank';
+        const overlay = document.getElementById('kiosk-overlay');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        resetIdleTimer();
+      }
+
+      function updateKioskTimerDisplay() {
+        const hrs = Math.floor(kioskRemainingSeconds / 3600);
+        const mins = Math.floor((kioskRemainingSeconds % 3600) / 60);
+        const secs = kioskRemainingSeconds % 60;
+        const pad = n => String(n).padStart(2, '0');
+        document.getElementById('kiosk-timer-display').textContent =
+          hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+      }
+
+      function revealKioskHud() {
+        const hud = document.getElementById('kiosk-hud');
+        hud.classList.remove('hud-hidden');
+        if (hudHideTimeout) clearTimeout(hudHideTimeout);
+        hudHideTimeout = setTimeout(() => {
+          if (kioskActive && !kioskPaused) {
+            hud.classList.add('hud-hidden');
+          }
+        }, 4500);
+      }
+
+      /* -------------------- IDLE AUTO-START TIMER -------------------- */
+      function resetIdleTimer() {
+        stopIdleTimer();
+        if (kioskActive || !isConfigModalHidden()) return;
+        if (!config.cycleEnabled || config.idleAutoStartSeconds <= 0) return;
+
+        idleSecondsRemaining = config.idleAutoStartSeconds;
+        const badge = document.getElementById('idle-countdown-badge');
+        const label = document.getElementById('idle-seconds-left');
+        badge.classList.remove('hidden');
+        label.textContent = String(idleSecondsRemaining);
+
+        idleTimerId = setInterval(() => {
+          idleSecondsRemaining--;
+          label.textContent = String(Math.max(0, idleSecondsRemaining));
+          if (idleSecondsRemaining <= 0) {
+            stopIdleTimer();
+            startAutoCycle(0);
+          }
+        }, 1000);
+      }
+
+      function stopIdleTimer() {
+        if (idleTimerId) {
+          clearInterval(idleTimerId);
+          idleTimerId = null;
+        }
+        document.getElementById('idle-countdown-badge').classList.add('hidden');
+      }
+
+      /* -------------------- CONFIG MODAL LOGIC -------------------- */
+      let draftConfig = null;
+
+      function isConfigModalHidden() {
+        return document.getElementById('config-modal').classList.contains('hidden');
+      }
+
+      function openConfigModal() {
+        stopIdleTimer();
+        draftConfig = structuredClone(config);
+
+        document.getElementById('cfg-cycle-enabled').checked = draftConfig.cycleEnabled;
+        document.getElementById('cfg-timing-mode').value = draftConfig.timingMode;
+        document.getElementById('cfg-uniform-minutes').value = draftConfig.uniformMinutes;
+        document.getElementById('cfg-idle-seconds').value = draftConfig.idleAutoStartSeconds;
+        document.getElementById('cfg-crt-mode').checked = draftConfig.crtMode;
+        document.getElementById('import-json-box').classList.add('hidden');
+
+        syncTimingModeInputs();
+        renderConfigProjectList();
+
+        const modal = document.getElementById('config-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfigModal() {
+        const modal = document.getElementById('config-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        resetIdleTimer();
+      }
+
+      function syncTimingModeInputs() {
+        const mode = document.getElementById('cfg-timing-mode').value;
+        const uniformWrap = document.getElementById('uniform-minutes-wrap');
+        uniformWrap.style.opacity = mode === 'uniform' ? '1' : '0.45';
+      }
+
+      function renderConfigProjectList() {
+        const listEl = document.getElementById('cfg-project-list');
+        const countEl = document.getElementById('cfg-project-count');
+        countEl.textContent = String(draftConfig.projects.length);
+        listEl.innerHTML = '';
+
+        draftConfig.projects.forEach((proj, idx) => {
+          const row = document.createElement('div');
+          row.className = 'bg-slate-950/75 border border-slate-800 rounded-xl p-3.5 grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center';
+
+          row.innerHTML = `
+            <div class="md:col-span-3">
+              <label class="block text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Display Title</label>
+              <input type="text" data-field="title" data-idx="${idx}" value="${escapeAttr(proj.title)}"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-sky-400" />
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Repo Slug or Full URL</label>
+              <input type="text" data-field="slug" data-idx="${idx}" value="${escapeAttr(proj.slug)}"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono-code text-sky-300 focus:outline-none focus:border-sky-400" />
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Subtitle</label>
+              <input type="text" data-field="subtitle" data-idx="${idx}" value="${escapeAttr(proj.subtitle)}"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-sky-400" />
+            </div>
+            <div class="md:col-span-1">
+              <label class="block text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Mins</label>
+              <input type="number" min="0" max="1440" data-field="minutes" data-idx="${idx}" value="${proj.minutes}"
+                title="Custom minutes (0 = skip in Auto-Cycle)"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono-code text-white focus:outline-none focus:border-sky-400" />
+            </div>
+            <div class="md:col-span-2 flex items-center justify-end gap-1.5 pt-3 md:pt-4">
+              <input type="color" data-field="accent" data-idx="${idx}" value="${proj.accent}" title="Accent Color"
+                class="w-8 h-8 bg-slate-900 border border-slate-700 rounded-lg p-0.5 cursor-pointer" />
+              <button type="button" data-action="up" data-idx="${idx}" title="Move Up"
+                class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer disabled:opacity-30" ${idx === 0 ? 'disabled' : ''}>▲</button>
+              <button type="button" data-action="down" data-idx="${idx}" title="Move Down"
+                class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer disabled:opacity-30" ${idx === draftConfig.projects.length - 1 ? 'disabled' : ''}>▼</button>
+              <button type="button" data-action="delete" data-idx="${idx}" title="Remove Project"
+                class="w-8 h-8 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/30 text-rose-300 text-xs font-bold cursor-pointer">✕</button>
+            </div>
+          `;
+
+          listEl.appendChild(row);
+        });
+
+        // Attach inline edit listeners
+        listEl.querySelectorAll('input').forEach(inp => {
+          inp.addEventListener('change', (e) => {
+            const idx = parseInt(e.target.dataset.idx, 10);
+            const field = e.target.dataset.field;
+            const proj = draftConfig.projects[idx];
+            if (!proj) return;
+
+            if (field === 'minutes') {
+              proj.minutes = Math.max(0, parseInt(e.target.value, 10) || 0);
+            } else if (field === 'slug') {
+              proj.slug = e.target.value.trim();
+              proj.url = resolveProjectUrl(proj.slug, '');
+            } else {
+              proj[field] = e.target.value;
+            }
+          });
+        });
+
+        listEl.querySelectorAll('button[data-action]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const idx = parseInt(e.currentTarget.dataset.idx, 10);
+            const action = e.currentTarget.dataset.action;
+            if (action === 'up' && idx > 0) {
+              [draftConfig.projects[idx - 1], draftConfig.projects[idx]] = [draftConfig.projects[idx], draftConfig.projects[idx - 1]];
+              renderConfigProjectList();
+            } else if (action === 'down' && idx < draftConfig.projects.length - 1) {
+              [draftConfig.projects[idx + 1], draftConfig.projects[idx]] = [draftConfig.projects[idx], draftConfig.projects[idx + 1]];
+              renderConfigProjectList();
+            } else if (action === 'delete') {
+              if (draftConfig.projects.length <= 1) {
+                showToast('Keep at least one project in the menu.');
+                return;
+              }
+              draftConfig.projects.splice(idx, 1);
+              renderConfigProjectList();
+            }
+          });
+        });
+      }
+
+      function addDraftProject() {
+        const slugInput = document.getElementById('new-proj-slug');
+        const titleInput = document.getElementById('new-proj-title');
+        const subInput = document.getElementById('new-proj-subtitle');
+        const minsInput = document.getElementById('new-proj-mins');
+        const colorInput = document.getElementById('new-proj-color');
+
+        const rawSlug = slugInput.value.trim();
+        if (!rawSlug) {
+          showToast('Enter a project repo slug or URL first.');
+          slugInput.focus();
+          return;
+        }
+
+        const newProj = normalizeProject({
+          slug: rawSlug,
+          title: titleInput.value.trim(),
+          subtitle: subInput.value.trim(),
+          accent: colorInput.value,
+          minutes: Math.max(0, parseInt(minsInput.value, 10) || 0)
+        }, draftConfig.projects.length);
+
+        draftConfig.projects.push(newProj);
+
+        slugInput.value = '';
+        titleInput.value = '';
+        subInput.value = '';
+        minsInput.value = '30';
+
+        renderConfigProjectList();
+        showToast(`Added "${newProj.title}"`);
+      }
+
+      function commitDraftConfig(launchCycleAfter = false) {
+        draftConfig.cycleEnabled = document.getElementById('cfg-cycle-enabled').checked;
+        draftConfig.timingMode = document.getElementById('cfg-timing-mode').value === 'custom' ? 'custom' : 'uniform';
+        draftConfig.uniformMinutes = Math.max(1, parseInt(document.getElementById('cfg-uniform-minutes').value, 10) || 30);
+        draftConfig.idleAutoStartSeconds = Math.max(0, parseInt(document.getElementById('cfg-idle-seconds').value, 10) || 0);
+        draftConfig.crtMode = document.getElementById('cfg-crt-mode').checked;
+        draftConfig.projects = draftConfig.projects.map(normalizeProject);
+
+        config = structuredClone(draftConfig);
+        saveConfig();
+        renderProjectGrid();
+        closeConfigModal();
+        showToast('Launcher configuration saved!');
+
+        if (launchCycleAfter) {
+          startAutoCycle(0);
+        }
+      }
+
+      /* -------------------- CLOCK & WEATHER -------------------- */
+      function updateClock() {
+        const now = new Date();
+        let hours = now.getHours();
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12 || 12;
+        const mins = String(now.getMinutes()).padStart(2, '0');
+        const secs = String(now.getSeconds()).padStart(2, '0');
+
+        document.getElementById('live-clock').innerHTML =
+          `${String(hours).padStart(2, '0')}:${mins}:${secs} <span class="text-2xl text-sky-400 font-semibold">${ampm}</span>`;
+
+        const dateStr = now.toLocaleDateString('en-US', {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric',
+          year: 'numeric'
+        });
+        document.getElementById('live-date').textContent = dateStr;
+
+        // ISO Week & Julian Day
+        const startOfYear = new Date(now.getFullYear(), 0, 1);
+        const dayOfYear = Math.floor((now - startOfYear) / 86400000) + 1;
+        const weekNum = Math.ceil((dayOfYear + startOfYear.getDay()) / 7);
+        document.getElementById('live-meta').textContent = `WK ${String(weekNum).padStart(2, '0')} • JULIAN ${String(dayOfYear).padStart(3, '0')}`;
+      }
+
+      async function fetchWeather() {
+        // Buckhall / Manassas, VA (38.79, -77.52)
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=38.79&longitude=-77.52&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=America%2FNew_York&forecast_days=1';
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('Weather HTTP error');
+          const data = await res.json();
+          const cur = data.current;
+          const daily = data.daily;
+
+          const temp = Math.round(cur.temperature_2m);
+          const hi = Math.round(daily.temperature_2m_max[0]);
+          const lo = Math.round(daily.temperature_2m_min[0]);
+          const info = decodeWmoWeather(cur.weather_code, cur.is_day === 1);
+
+          document.getElementById('weather-icon').textContent = info.icon;
+          document.getElementById('weather-temp').textContent = `${temp}°`;
+          document.getElementById('weather-cond').textContent = info.label;
+          document.getElementById('weather-hl').textContent = `H:${hi}° L:${lo}°`;
+        } catch (err) {
+          console.warn('Weather fetch failed, using fallback:', err);
+          document.getElementById('weather-cond').textContent = 'Offline';
+        }
+      }
+
+      function decodeWmoWeather(code, isDay) {
+        if (code === 0) return { icon: isDay ? '☀️' : '🌙', label: 'Clear' };
+        if (code <= 2) return { icon: isDay ? '⛅' : '☁️', label: 'Partly Cloudy' };
+        if (code === 3) return { icon: '☁️', label: 'Overcast' };
+        if (code === 45 || code === 48) return { icon: '🌫️', label: 'Fog' };
+        if (code >= 51 && code <= 67) return { icon: '🌧️', label: 'Rain' };
+        if (code >= 71 && code <= 77) return { icon: '❄️', label: 'Snow' };
+        if (code >= 80 && code <= 82) return { icon: '🌦️', label: 'Showers' };
+        if (code >= 95) return { icon: '⛈️', label: 'Thunderstorm' };
+        return { icon: '🌤️', label: 'Fair' };
+      }
+
+      /* -------------------- SCREEN WAKE LOCK -------------------- */
+      async function initWakeLock() {
+        const statusEl = document.getElementById('wake-lock-status');
+        if (!('wakeLock' in navigator)) {
+          statusEl.textContent = 'WAKE-LOCK: N/A';
+          return;
+        }
+        try {
+          await navigator.wakeLock.request('screen');
+          statusEl.textContent = 'WAKE-LOCK: ACTIVE';
+          statusEl.classList.replace('text-slate-500', 'text-emerald-400/80');
+        } catch (_) {
+          statusEl.textContent = 'WAKE-LOCK: STANDBY';
+        }
+      }
+
+      /* -------------------- UTILITIES -------------------- */
+      function showToast(msg) {
+        const el = document.getElementById('global-toast');
+        el.textContent = msg;
+        el.style.opacity = '1';
+        clearTimeout(el._t);
+        el._t = setTimeout(() => {
+          el.style.opacity = '0';
+        }, 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, '&#39;');
+      }
+
+      /* -------------------- KEYBOARD & REMOTE D-PAD -------------------- */
+      document.addEventListener('keydown', (e) => {
+        // Reset idle countdown on any keypress
+        if (!kioskActive && isConfigModalHidden()) {
+          resetIdleTimer();
+        }
+
+        // Handle Kiosk Overlay shortcuts
+        if (kioskActive) {
+          revealKioskHud();
+          if (e.key === 'Escape' || e.key === 'Backspace') {
+            e.preventDefault();
+            exitKioskMode();
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            nextKioskProject();
+          } else if (e.key === ' ') {
+            e.preventDefault();
+            togglePauseKiosk();
+          }
+          return;
+        }
+
+        // Handle Config Modal shortcuts
+        if (!isConfigModalHidden()) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeConfigModal();
+          }
+          return;
+        }
+
+        // Ignore shortcuts if typing inside an input
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+        const cols = config.projects.length >= 5 ? 3 : 2;
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          setFocusedCard(focusedIndex + 1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          setFocusedCard(focusedIndex - 1);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          setFocusedCard(focusedIndex + cols);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          setFocusedCard(focusedIndex - cols);
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          const proj = config.projects[focusedIndex];
+          if (proj) launchProjectDirect(proj);
+        } else if (e.key === 'c' || e.key === 'C') {
+          e.preventDefault();
+          openConfigModal();
+        }
+      });
+
+      /* -------------------- EVENT WIRING -------------------- */
+      document.getElementById('btn-open-config').addEventListener('click', openConfigModal);
+      document.getElementById('btn-close-config').addEventListener('click', closeConfigModal);
+      document.getElementById('btn-start-cycle').addEventListener('click', () => startAutoCycle(0));
+      document.getElementById('btn-add-project').addEventListener('click', addDraftProject);
+      document.getElementById('btn-save-config').addEventListener('click', () => commitDraftConfig(false));
+      document.getElementById('btn-save-and-cycle').addEventListener('click', () => commitDraftConfig(true));
+      document.getElementById('cfg-timing-mode').addEventListener('change', syncTimingModeInputs);
+
+      // Kiosk HUD controls
+      document.getElementById('kiosk-btn-pause').addEventListener('click', togglePauseKiosk);
+      document.getElementById('kiosk-btn-next').addEventListener('click', nextKioskProject);
+      document.getElementById('kiosk-btn-exit').addEventListener('click', exitKioskMode);
+      document.getElementById('kiosk-overlay').addEventListener('mousemove', revealKioskHud);
+
+      // Backup / Restore / Reset JSON
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const jsonStr = JSON.stringify(draftConfig, null, 2);
+        const temp = document.createElement('textarea');
+        temp.value = jsonStr;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast('Config JSON copied to clipboard!');
+      });
+
+      document.getElementById('btn-import-json').addEventListener('click', () => {
+        document.getElementById('import-json-box').classList.toggle('hidden');
+      });
+
+      document.getElementById('btn-cancel-import').addEventListener('click', () => {
+        document.getElementById('import-json-box').classList.add('hidden');
+      });
+
+      document.getElementById('btn-apply-import').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(document.getElementById('import-json-textarea').value);
+          if (!Array.isArray(parsed.projects) || !parsed.projects.length) {
+            throw new Error('Missing projects array');
+          }
+          draftConfig = {
+            cycleEnabled: Boolean(parsed.cycleEnabled),
+            timingMode: parsed.timingMode === 'custom' ? 'custom' : 'uniform',
+            uniformMinutes: Math.max(1, parseInt(parsed.uniformMinutes, 10) || 30),
+            idleAutoStartSeconds: Math.max(0, parseInt(parsed.idleAutoStartSeconds, 10) || 0),
+            crtMode: Boolean(parsed.crtMode),
+            projects: parsed.projects.map(normalizeProject)
+          };
+          document.getElementById('cfg-cycle-enabled').checked = draftConfig.cycleEnabled;
+          document.getElementById('cfg-timing-mode').value = draftConfig.timingMode;
+          document.getElementById('cfg-uniform-minutes').value = draftConfig.uniformMinutes;
+          document.getElementById('cfg-idle-seconds').value = draftConfig.idleAutoStartSeconds;
+          document.getElementById('cfg-crt-mode').checked = draftConfig.crtMode;
+          syncTimingModeInputs();
+          renderConfigProjectList();
+          document.getElementById('import-json-box').classList.add('hidden');
+          showToast('JSON imported! Click Save Changes to apply.');
+        } catch (err) {
+          showToast('Invalid JSON format.');
+        }
+      });
+
+      document.getElementById('btn-reset-defaults').addEventListener('click', () => {
+        draftConfig = structuredClone(DEFAULT_CONFIG);
+        document.getElementById('cfg-cycle-enabled').checked = draftConfig.cycleEnabled;
+        document.getElementById('cfg-timing-mode').value = draftConfig.timingMode;
+        document.getElementById('cfg-uniform-minutes').value = draftConfig.uniformMinutes;
+        document.getElementById('cfg-idle-seconds').value = draftConfig.idleAutoStartSeconds;
+        document.getElementById('cfg-crt-mode').checked = draftConfig.crtMode;
+        syncTimingModeInputs();
+        renderConfigProjectList();
+        showToast('Defaults restored (click Save Changes).');
+      });
+
+      // Reset idle countdown on mouse movement
+      document.addEventListener('mousemove', () => {
+        if (!kioskActive && isConfigModalHidden()) resetIdleTimer();
+      }, { passive: true });
+
+      /* -------------------- INITIALIZATION -------------------- */
+      window.onload = function () {
+        renderProjectGrid();
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        fetchWeather();
+        setInterval(fetchWeather, 15 * 60 * 1000);
+
+        initWakeLock();
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') initWakeLock();
+        });
+
+        // Support optional ?autostart=1 query param for immediate kiosk boot
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('autostart') === '1') {
+          startAutoCycle(0);
+        } else {
+          resetIdleTimer();
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
