@@ -391,191 +391,204 @@
       z-index: 3;
     }
 
-    /* Incoming frame bleeding through during long 5–10s signal hijacks */
+    /* Incoming frame bleeding/flickering through rapidly over the 5–10s glitch window */
     .view.incoming-bleed {
       z-index: 2;
-      animation: incomingBleedAnim var(--tx-duration, 7s) steps(3, end) forwards;
+      transition: none !important;
+      animation: incomingBleedAnim var(--tx-duration, 7s) steps(2, end) forwards;
     }
 
     @keyframes incomingBleedAnim {
       0%   { opacity: 0; }
-      18%  { opacity: 0.08; }
-      32%  { opacity: 0.02; }
-      48%  { opacity: 0.25; }
-      60%  { opacity: 0.12; }
-      74%  { opacity: 0.58; }
-      84%  { opacity: 0.42; }
-      93%  { opacity: 0.88; }
+      10%  { opacity: 0.15; }
+      16%  { opacity: 0.0; }
+      28%  { opacity: 0.35; }
+      34%  { opacity: 0.05; }
+      46%  { opacity: 0.55; }
+      52%  { opacity: 0.15; }
+      64%  { opacity: 0.75; }
+      70%  { opacity: 0.30; }
+      82%  { opacity: 0.90; }
+      88%  { opacity: 0.50; }
+      95%  { opacity: 0.95; }
       100% { opacity: 1; }
     }
 
+    /* Outgoing envelope fades out across the 5–10s window while fast 0.45s glitch loops run */
+    @keyframes outgoingEnvelopeAnim {
+      0%   { opacity: 1; }
+      25%  { opacity: 0.95; }
+      50%  { opacity: 0.80; }
+      75%  { opacity: 0.45; }
+      92%  { opacity: 0.15; }
+      100% { opacity: 0; }
+    }
+
     /* ============================================================
-       10 DRAWN-OUT RETRO CRT & BROADCAST GLITCH VARIATIONS (5–10s)
+       10 FAST-PACED (~0.45s CYCLE) CRT & BROADCAST GLITCH VARIATIONS
+       Looped continuously across the 5.0s – 10.0s transition window!
     ============================================================ */
 
-    /* 1. Chromatic Horizontal Shift */
+    /* 1. Chromatic Horizontal Shift (0.45s loop) */
     .view.glitch-shift {
       z-index: 3;
       transition: none !important;
-      animation: glitchShiftAnim var(--tx-duration, 7s) steps(2, end) forwards;
+      animation:
+        glitchShiftAnim 0.45s steps(2, end) infinite,
+        outgoingEnvelopeAnim var(--tx-duration, 7s) linear forwards;
     }
     @keyframes glitchShiftAnim {
-      0%   { opacity: 1; transform: translate(0, 0); filter: none; }
-      12%  { opacity: 1; transform: translate(-6px, 1px); filter: hue-rotate(25deg); }
-      22%  { opacity: 1; transform: translate(0, 0); filter: none; }
-      32%  { opacity: 0.95; transform: translate(18px, -4px) skewX(-3deg); filter: hue-rotate(85deg) contrast(1.4); }
-      44%  { opacity: 0.9; transform: translate(-24px, 6px) skewX(5deg); filter: invert(0.12) saturate(2); }
-      56%  { opacity: 0.85; transform: translate(8px, -2px); filter: hue-rotate(-60deg); }
-      68%  { opacity: 0.72; transform: translate(-36px, 9px) skewX(-8deg); filter: hue-rotate(150deg) contrast(1.8); }
-      80%  { opacity: 0.48; transform: translate(42px, -10px) skewX(9deg); filter: invert(0.25) saturate(2.8); }
-      91%  { opacity: 0.22; transform: translate(-28px, 4px); filter: hue-rotate(-140deg); }
-      100% { opacity: 0; transform: translate(0, 0); filter: none; }
+      0%   { transform: translate(0, 0); filter: hue-rotate(0deg); }
+      20%  { transform: translate(-22px, 5px) skewX(-5deg); filter: hue-rotate(95deg) contrast(1.45); }
+      45%  { transform: translate(26px, -6px) skewX(7deg); filter: invert(0.18) saturate(2.2); }
+      70%  { transform: translate(-14px, 3px); filter: hue-rotate(-95deg); }
+      100% { transform: translate(0, 0); filter: none; }
     }
 
-    /* 2. Horizontal Slice Split */
+    /* 2. Horizontal Slice Split (0.42s loop) */
     .view.glitch-split {
       z-index: 3;
       transition: none !important;
-      animation: glitchSplitAnim var(--tx-duration, 7s) steps(2, end) forwards;
+      animation:
+        glitchSplitAnim 0.42s steps(2, end) infinite,
+        outgoingEnvelopeAnim var(--tx-duration, 7s) linear forwards;
     }
     @keyframes glitchSplitAnim {
-      0%   { opacity: 1; clip-path: inset(0 0 0 0); transform: translateX(0); }
-      14%  { opacity: 1; clip-path: inset(4% 0 72% 0); transform: translateX(12px); filter: hue-rotate(40deg); }
-      24%  { opacity: 1; clip-path: inset(0 0 0 0); transform: translateX(0); }
-      36%  { opacity: 0.95; clip-path: inset(18% 0 46% 0); transform: translateX(-28px); filter: hue-rotate(110deg) contrast(1.45); }
-      48%  { opacity: 0.88; clip-path: inset(54% 0 12% 0); transform: translateX(34px); filter: saturate(2.2); }
-      60%  { opacity: 0.78; clip-path: inset(8% 0 64% 0); transform: translateX(-22px); }
-      72%  { opacity: 0.6; clip-path: inset(38% 0 22% 0); transform: translateX(46px); filter: hue-rotate(210deg) contrast(1.8); }
-      85%  { opacity: 0.34; clip-path: inset(64% 0 6% 0); transform: translateX(-52px); filter: invert(0.2); }
-      94%  { opacity: 0.14; clip-path: inset(24% 0 48% 0); transform: translateX(26px); }
-      100% { opacity: 0; clip-path: inset(0 0 0 0); transform: translateX(0); }
+      0%   { clip-path: inset(0 0 0 0); transform: translateX(0); }
+      20%  { clip-path: inset(10% 0 55% 0); transform: translateX(32px); filter: hue-rotate(130deg) contrast(1.5); }
+      45%  { clip-path: inset(48% 0 12% 0); transform: translateX(-34px); filter: saturate(2.4); }
+      70%  { clip-path: inset(25% 0 28% 0); transform: translateX(18px); }
+      100% { clip-path: inset(0 0 0 0); transform: translateX(0); }
     }
 
-    /* 3. Vertical Sync Tear */
+    /* 3. Vertical Sync Tear (0.48s loop) */
     .view.glitch-tear {
       z-index: 3;
       transition: none !important;
-      animation: glitchTearAnim var(--tx-duration, 7s) steps(3, end) forwards;
+      animation:
+        glitchTearAnim 0.48s steps(3, end) infinite,
+        outgoingEnvelopeAnim var(--tx-duration, 7s) linear forwards;
     }
     @keyframes glitchTearAnim {
-      0%   { opacity: 1; transform: scaleY(1) translateX(0); filter: brightness(1); }
-      15%  { opacity: 1; transform: scaleY(1.02) translateX(-10px); filter: brightness(1.25); }
-      26%  { opacity: 1; transform: scaleY(1) translateX(0); }
-      38%  { opacity: 0.94; transform: scaleY(1.06) translateX(24px); filter: brightness(1.6) contrast(1.4); }
-      50%  { opacity: 0.86; transform: scaleY(0.95) translateX(-30px); filter: hue-rotate(120deg); }
-      64%  { opacity: 0.72; transform: scaleY(1.08) translateX(38px); filter: brightness(2.1) contrast(1.8); }
-      78%  { opacity: 0.45; transform: scaleY(0.91) translateX(-44px); filter: hue-rotate(220deg); }
-      90%  { opacity: 0.18; transform: scaleY(1.04) translateX(20px); }
-      100% { opacity: 0; transform: scaleY(1) translateX(0); filter: brightness(1); }
+      0%   { transform: scaleY(1) translateX(0); filter: brightness(1); }
+      20%  { transform: scaleY(1.06) translateX(-30px); filter: brightness(1.9) contrast(1.6); }
+      40%  { transform: scaleY(0.94) translateX(36px); filter: hue-rotate(180deg); }
+      65%  { transform: scaleY(1.03) translateX(-16px); }
+      100% { transform: scaleY(1) translateX(0); filter: brightness(1); }
     }
 
-    /* 4. VHS Tracking Bar Roll */
+    /* 4. VHS Tracking Bar Roll (0.50s loop) */
     .view.glitch-vhs-track {
       z-index: 3;
       transition: none !important;
-      animation: glitchVhsTrackAnim var(--tx-duration, 7s) linear forwards;
+      animation:
+        glitchVhsTrackAnim 0.50s linear infinite,
+        outgoingEnvelopeAnim var(--tx-duration, 7s) linear forwards;
     }
     @keyframes glitchVhsTrackAnim {
-      0%   { opacity: 1; clip-path: inset(0 0 0 0); transform: translateX(0) skewX(0deg); filter: none; }
-      18%  { opacity: 1; clip-path: inset(0 0 78% 0); transform: translateX(-18px) skewX(6deg); filter: grayscale(0.4) contrast(1.5); }
-      35%  { opacity: 0.94; clip-path: inset(18% 0 54% 0); transform: translateX(32px) skewX(-10deg); filter: grayscale(0.75) contrast(2) brightness(1.4); }
-      52%  { opacity: 0.84; clip-path: inset(44% 0 28% 0); transform: translateX(-44px) skewX(14deg); filter: grayscale(0.9) contrast(2.4); }
-      70%  { opacity: 0.62; clip-path: inset(66% 0 8% 0); transform: translateX(52px) skewX(-16deg); filter: grayscale(0.8) brightness(1.6); }
-      86%  { opacity: 0.28; clip-path: inset(82% 0 0 0); transform: translateX(-36px) skewX(12deg); filter: grayscale(1) contrast(2.6); }
-      100% { opacity: 0; clip-path: inset(0 0 0 0); transform: translateX(0) skewX(0deg); filter: none; }
+      0%   { clip-path: inset(0 0 0 0); transform: translateX(0) skewX(0deg); filter: grayscale(0); }
+      25%  { clip-path: inset(0 0 65% 0); transform: translateX(-42px) skewX(14deg); filter: grayscale(0.8) contrast(2.2) brightness(1.5); }
+      50%  { clip-path: inset(35% 0 30% 0); transform: translateX(48px) skewX(-16deg); filter: grayscale(0.9) contrast(2.5); }
+      75%  { clip-path: inset(68% 0 0 0); transform: translateX(-28px) skewX(10deg); filter: grayscale(0.5) brightness(1.4); }
+      100% { clip-path: inset(0 0 0 0); transform: translateX(0) skewX(0deg); filter: none; }
     }
 
-    /* 5. Analog CRT Beam Collapse */
+    /* 5. Analog CRT Beam Collapse & Re-strike (0.52s loop) */
     .view.glitch-crt-collapse {
       z-index: 3;
       transition: none !important;
-      animation: glitchCrtCollapseAnim var(--tx-duration, 7s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation:
+        glitchCrtCollapseAnim 0.52s cubic-bezier(0.22, 1, 0.36, 1) infinite,
+        outgoingEnvelopeAnim var(--tx-duration, 7s) linear forwards;
     }
     @keyframes glitchCrtCollapseAnim {
-      0%   { opacity: 1; transform: scale(1, 1); filter: brightness(1); }
-      25%  { opacity: 1; transform: scale(1.02, 0.92); filter: brightness(1.35) contrast(1.3); }
-      48%  { opacity: 0.96; transform: scale(1.05, 0.45); filter: brightness(1.9) contrast(1.7); }
-      70%  { opacity: 0.92; transform: scale(1.08, 0.024); filter: brightness(3.2) contrast(2.2); }
-      88%  { opacity: 0.75; transform: scale(0.12, 0.012); filter: brightness(4); }
-      100% { opacity: 0; transform: scale(0, 0); filter: brightness(0); }
+      0%   { transform: scale(1, 1); filter: brightness(1); }
+      35%  { transform: scale(1.08, 0.02); filter: brightness(3.2) contrast(2); }
+      65%  { transform: scale(0.08, 0.012); filter: brightness(4); }
+      85%  { transform: scale(1.04, 0.6); filter: brightness(1.8); }
+      100% { transform: scale(1, 1); filter: brightness(1); }
     }
 
-    /* 6. RGB Channel Bleed & Pulse */
+    /* 6. RGB Channel Bleed & Pulse (0.44s loop) */
     .view.glitch-rgb-bleed {
       z-index: 3;
       transition: none !important;
-      animation: glitchRgbBleedAnim var(--tx-duration, 7s) steps(3, end) forwards;
+      animation:
+        glitchRgbBleedAnim 0.44s steps(3, end) infinite,
+        outgoingEnvelopeAnim var(--tx-duration, 7s) linear forwards;
     }
     @keyframes glitchRgbBleedAnim {
-      0%   { opacity: 1; transform: translate(0, 0) scale(1); filter: none; }
-      18%  { opacity: 1; transform: translate(8px, -3px) scale(1.01); filter: saturate(2.2) hue-rotate(45deg); }
-      36%  { opacity: 0.94; transform: translate(-14px, 6px) scale(1.02); filter: saturate(3.8) hue-rotate(120deg) contrast(1.5); }
-      55%  { opacity: 0.82; transform: translate(22px, -9px) scale(0.99); filter: saturate(5) hue-rotate(240deg) invert(0.2); }
-      75%  { opacity: 0.52; transform: translate(-26px, 11px) scale(1.03); filter: saturate(4.5) hue-rotate(310deg) contrast(1.9); }
-      90%  { opacity: 0.2; transform: translate(14px, -5px); filter: saturate(3) hue-rotate(90deg); }
-      100% { opacity: 0; transform: translate(0, 0) scale(1); filter: none; }
+      0%   { transform: translate(0, 0) scale(1); filter: saturate(1) hue-rotate(0deg); }
+      25%  { transform: translate(16px, -8px) scale(1.02); filter: saturate(4.5) hue-rotate(110deg) contrast(1.6); }
+      50%  { transform: translate(-20px, 10px) scale(0.99); filter: saturate(5) hue-rotate(240deg) invert(0.25); }
+      75%  { transform: translate(12px, -4px) scale(1.01); filter: saturate(3) hue-rotate(60deg); }
+      100% { transform: translate(0, 0) scale(1); filter: none; }
     }
 
-    /* 7. Interlace Comb & Phase Warp */
+    /* 7. Interlace Comb & Phase Warp (0.40s loop) */
     .view.glitch-interlace {
       z-index: 3;
       transition: none !important;
-      animation: glitchInterlaceAnim var(--tx-duration, 7s) steps(4, end) forwards;
+      animation:
+        glitchInterlaceAnim 0.40s steps(4, end) infinite,
+        outgoingEnvelopeAnim var(--tx-duration, 7s) linear forwards;
     }
     @keyframes glitchInterlaceAnim {
-      0%   { opacity: 1; transform: skewY(0deg) translateX(0); filter: contrast(1); }
-      18%  { opacity: 1; transform: skewY(1.2deg) translateX(-10px); filter: contrast(1.35); }
-      35%  { opacity: 0.92; transform: skewY(-2.4deg) translateX(18px); filter: contrast(1.7) brightness(1.25); }
-      52%  { opacity: 0.8; transform: skewY(3.5deg) translateX(-26px); filter: invert(0.75) hue-rotate(180deg); }
-      70%  { opacity: 0.56; transform: skewY(-4.2deg) translateX(32px); filter: contrast(2.2); }
-      86%  { opacity: 0.24; transform: skewY(2deg) translateX(-16px); filter: invert(0.3); }
-      100% { opacity: 0; transform: skewY(0deg) translateX(0); filter: none; }
+      0%   { transform: skewY(0deg) translateX(0); filter: contrast(1); }
+      20%  { transform: skewY(3.5deg) translateX(-24px); filter: contrast(1.8) brightness(1.3); }
+      40%  { transform: skewY(-4deg) translateX(28px); filter: invert(0.85) hue-rotate(180deg); }
+      60%  { transform: skewY(2.5deg) translateX(-18px); filter: contrast(2); }
+      80%  { transform: skewY(-1.5deg) translateX(10px); }
+      100% { transform: skewY(0deg) translateX(0); filter: none; }
     }
 
-    /* 8. Vertical Hold Roll */
+    /* 8. Vertical Hold Roll (0.50s loop) */
     .view.glitch-roll {
       z-index: 3;
       transition: none !important;
-      animation: glitchRollAnim var(--tx-duration, 7s) ease-in-out forwards;
+      animation:
+        glitchRollAnim 0.50s linear infinite,
+        outgoingEnvelopeAnim var(--tx-duration, 7s) linear forwards;
     }
     @keyframes glitchRollAnim {
-      0%   { opacity: 1; transform: translateY(0%); filter: brightness(1); }
-      20%  { opacity: 1; transform: translateY(-12%); filter: brightness(1.15); }
-      40%  { opacity: 0.92; transform: translateY(22%); filter: brightness(1.35) contrast(1.4); }
-      62%  { opacity: 0.74; transform: translateY(-38%); filter: hue-rotate(85deg) contrast(1.65); }
-      82%  { opacity: 0.36; transform: translateY(48%); filter: brightness(1.6) contrast(1.9); }
-      100% { opacity: 0; transform: translateY(-65%); filter: none; }
+      0%   { transform: translateY(0%); filter: brightness(1); }
+      30%  { transform: translateY(-28%); filter: brightness(1.35) contrast(1.4); }
+      60%  { transform: translateY(36%); filter: hue-rotate(75deg) contrast(1.6); }
+      85%  { transform: translateY(-12%); }
+      100% { transform: translateY(0%); filter: none; }
     }
 
-    /* 9. Static Burst & Micro-Shake */
+    /* 9. Static Burst & Micro-Shake (0.36s loop) */
     .view.glitch-static-burst {
       z-index: 3;
       transition: none !important;
-      animation: glitchStaticBurstAnim var(--tx-duration, 7s) steps(2, end) forwards;
+      animation:
+        glitchStaticBurstAnim 0.36s steps(2, end) infinite,
+        outgoingEnvelopeAnim var(--tx-duration, 7s) linear forwards;
     }
     @keyframes glitchStaticBurstAnim {
-      0%   { opacity: 1; transform: translate(0, 0); filter: none; }
-      15%  { opacity: 1; transform: translate(-6px, 4px); filter: brightness(1.4) grayscale(0.35) contrast(1.5); }
-      30%  { opacity: 0.95; transform: translate(10px, -8px); filter: brightness(1.9) grayscale(0.7) contrast(2.1); }
-      48%  { opacity: 0.85; transform: translate(-14px, 12px); filter: invert(0.85) grayscale(1) contrast(2.5); }
-      66%  { opacity: 0.62; transform: translate(18px, -14px); filter: brightness(2.4) grayscale(0.95) contrast(2.8); }
-      84%  { opacity: 0.28; transform: translate(-12px, 9px); filter: invert(0.5) grayscale(0.8); }
-      100% { opacity: 0; transform: translate(0, 0); filter: none; }
+      0%   { transform: translate(0, 0); filter: brightness(1) grayscale(0); }
+      15%  { transform: translate(-14px, 12px); filter: brightness(2.6) grayscale(1) contrast(3); }
+      30%  { transform: translate(18px, -14px); filter: invert(1) grayscale(1) contrast(2.5); }
+      50%  { transform: translate(-16px, -8px); filter: brightness(2.2) grayscale(0.9) contrast(2.8); }
+      75%  { transform: translate(10px, 9px); filter: brightness(1.5) grayscale(0.6); }
+      100% { transform: translate(0, 0); filter: none; }
     }
 
-    /* 10. Anamorphic Pixel Crush */
+    /* 10. Anamorphic Pixel Crush (0.46s loop) */
     .view.glitch-pixel-crush {
       z-index: 3;
       transition: none !important;
-      animation: glitchPixelCrushAnim var(--tx-duration, 7s) steps(3, end) forwards;
+      animation:
+        glitchPixelCrushAnim 0.46s steps(3, end) infinite,
+        outgoingEnvelopeAnim var(--tx-duration, 7s) linear forwards;
     }
     @keyframes glitchPixelCrushAnim {
-      0%   { opacity: 1; transform: scaleX(1) scaleY(1); filter: none; }
-      20%  { opacity: 1; transform: scaleX(1.08) scaleY(0.94); filter: contrast(1.5) saturate(1.8); }
-      42%  { opacity: 0.92; transform: scaleX(0.86) scaleY(1.12); filter: contrast(2.2) saturate(2.8) hue-rotate(-55deg); }
-      64%  { opacity: 0.68; transform: scaleX(1.24) scaleY(0.82); filter: contrast(2.8) saturate(0.25) invert(0.2); }
-      84%  { opacity: 0.3; transform: scaleX(0.76) scaleY(1.22); filter: contrast(3.2) hue-rotate(110deg); }
-      100% { opacity: 0; transform: scaleX(1) scaleY(1); filter: none; }
+      0%   { transform: scaleX(1) scaleY(1); filter: contrast(1) saturate(1); }
+      25%  { transform: scaleX(1.22) scaleY(0.84); filter: contrast(2.6) saturate(3) hue-rotate(-65deg); }
+      55%  { transform: scaleX(0.78) scaleY(1.18); filter: contrast(3) saturate(0.2) invert(0.2); }
+      80%  { transform: scaleX(1.08) scaleY(0.95); filter: contrast(1.8); }
+      100% { transform: scaleX(1) scaleY(1); filter: none; }
     }
 
     /* Floating Auto-Cycle & Test Preview HUD Pill */
@@ -1023,7 +1036,7 @@
         <option value="glitch-static-burst">9. Glitch: Static Burst</option>
         <option value="glitch-pixel-crush">10. Glitch: Pixel Crush</option>
       </select>
-      <button class="hud-btn" id="hud-auto-preview-btn" style="display:none;">Auto-Swap: OFF</button>
+      <button class="hud-btn" id="hud-auto-preview-btn" style="display:none;">Auto-Loop: OFF</button>
 
       <!-- Shared Controls -->
       <button class="hud-btn" id="hud-audio-btn">🔊 Audio: ON</button>
@@ -1268,31 +1281,30 @@
         const sampleRate = ctx.sampleRate;
         const totalSamples = Math.max(1, Math.floor(sampleRate * durationSec));
 
-        // 1. Procedural Analog Static + Sparse Electrical Crackle Buffer
+        // 1. Procedural Analog Static + Rapid Crackle Buffer
         const noiseBuffer = ctx.createBuffer(1, totalSamples, sampleRate);
         const data = noiseBuffer.getChannelData(0);
 
         let lastOut = 0;
         for (let i = 0; i < totalSamples; i++) {
+          const t = i / sampleRate;
           const progress = i / totalSamples;
-          // Build up intensity across the first 75%, then taper off as sync locks
-          const env = progress < 0.75
-            ? 0.25 + 0.75 * (progress / 0.75)
-            : Math.max(0, 1 - (progress - 0.75) / 0.25);
+          const env = progress < 0.82
+            ? 0.35 + 0.65 * (progress / 0.82)
+            : Math.max(0, 1 - (progress - 0.82) / 0.18);
 
           const white = Math.random() * 2 - 1;
-          // Pink-ish low-end warmth mixed with crisp static hiss
           lastOut = (lastOut + 0.08 * white) / 1.08;
           let sample = (lastOut * 1.6 + white * 0.45) * 0.22 * env;
 
-          // Random sharp vinyl/CRT static crackle spikes
-          if (Math.random() < (0.0018 + 0.004 * env)) {
+          // Sharp static crackle pops
+          if (Math.random() < (0.0022 + 0.0045 * env)) {
             sample += (Math.random() > 0.5 ? 1 : -1) * (0.45 + Math.random() * 0.45) * env;
           }
 
-          // Occasional rhythmic VHS / sync buzz bursts
-          if (Math.sin(progress * Math.PI * 14) > 0.78) {
-            sample += (Math.random() * 2 - 1) * 0.16 * env;
+          // Fast ~2.2Hz rhythmic static bursts matching the 0.45s glitch cycle speed
+          if (Math.sin(t * Math.PI * 4.4) > 0.55) {
+            sample += (Math.random() * 2 - 1) * 0.18 * env;
           }
 
           data[i] = Math.max(-0.95, Math.min(0.95, sample));
@@ -1301,18 +1313,17 @@
         const noiseSource = ctx.createBufferSource();
         noiseSource.buffer = noiseBuffer;
 
-        // Bandpass filter to shape it like a real television RF/CRT static hiss
         const filter = ctx.createBiquadFilter();
         filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(1400, now);
-        filter.frequency.linearRampToValueAtTime(2400, now + durationSec * 0.7);
-        filter.frequency.linearRampToValueAtTime(900, now + durationSec);
+        filter.frequency.setValueAtTime(1500, now);
+        filter.frequency.linearRampToValueAtTime(2400, now + durationSec * 0.75);
+        filter.frequency.linearRampToValueAtTime(950, now + durationSec);
         filter.Q.setValueAtTime(0.85, now);
 
         const masterGain = ctx.createGain();
         masterGain.gain.setValueAtTime(0.01, now);
-        masterGain.gain.linearRampToValueAtTime(0.32, now + 0.25);
-        masterGain.gain.setValueAtTime(0.32, now + Math.max(0.3, durationSec - 0.35));
+        masterGain.gain.linearRampToValueAtTime(0.32, now + 0.15);
+        masterGain.gain.setValueAtTime(0.32, now + Math.max(0.2, durationSec - 0.25));
         masterGain.gain.linearRampToValueAtTime(0.0001, now + durationSec);
 
         noiseSource.connect(filter);
@@ -1590,7 +1601,7 @@
       }
 
       /* -------------------------------------------------------
-         Dual-View Crossfade & 5–10s CRT Glitch + Static Audio Engine
+         Dual-View Crossfade & Fast-Cycling 5–10s CRT Glitch Engine
       ------------------------------------------------------- */
       function transitionViews(currentView, nextView, forcedEffect = 'random-mix') {
         isTransitioning = true;
@@ -1613,7 +1624,7 @@
         }
 
         const isGlitchEffect = chosenEffect !== 'fade-out';
-        // Glitches are drawn out randomly between 5.0s and 10.0s; standard fade is 0.8s
+        // Glitch runs at its original ~0.45s rapid animation speed repeated for 5.0–10.0 seconds
         const durationSec = isGlitchEffect
           ? Number((5 + Math.random() * 5).toFixed(1))
           : 0.8;
@@ -1762,7 +1773,6 @@
         frameB.src = url1;
 
         if (cycleIntervalId) clearInterval(cycleIntervalId);
-        // Check every 1.5s; if Auto-Loop is ON and previous 5–10s glitch finished, launch next swap
         cycleIntervalId = setInterval(() => {
           if (!cycleRunning || !previewMode || !previewAutoLoop || isTransitioning) return;
           triggerPreviewSwap();
