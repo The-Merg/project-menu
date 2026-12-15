@@ -105,14 +105,14 @@
     .telemetry-group {
       display: flex;
       align-items: center;
-      gap: 28px;
+      gap: 24px;
     }
 
     .weather-box {
       display: flex;
       align-items: center;
       gap: 14px;
-      padding-right: 24px;
+      padding-right: 20px;
       border-right: 1px solid var(--border);
     }
 
@@ -167,14 +167,14 @@
       border: 1px solid var(--border-strong);
       color: var(--text-main);
       border-radius: 14px;
-      padding: 13px 18px;
-      font-size: 0.92rem;
+      padding: 13px 16px;
+      font-size: 0.9rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       transition: all 0.16s ease;
     }
 
@@ -191,6 +191,11 @@
       background: rgba(52, 211, 153, 0.18);
       border-color: var(--ok);
       color: #d1fae5;
+    }
+
+    .top-btn.audio-muted {
+      color: var(--text-dim);
+      border-color: var(--border);
     }
 
     /* Project Grid */
@@ -370,7 +375,7 @@
       border: none;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.5s ease;
+      transition: opacity var(--tx-duration, 0.8s) ease;
       z-index: 1;
       will-change: transform, opacity, filter, clip-path;
     }
@@ -386,139 +391,191 @@
       z-index: 3;
     }
 
+    /* Incoming frame bleeding through during long 5–10s signal hijacks */
+    .view.incoming-bleed {
+      z-index: 2;
+      animation: incomingBleedAnim var(--tx-duration, 7s) steps(3, end) forwards;
+    }
+
+    @keyframes incomingBleedAnim {
+      0%   { opacity: 0; }
+      18%  { opacity: 0.08; }
+      32%  { opacity: 0.02; }
+      48%  { opacity: 0.25; }
+      60%  { opacity: 0.12; }
+      74%  { opacity: 0.58; }
+      84%  { opacity: 0.42; }
+      93%  { opacity: 0.88; }
+      100% { opacity: 1; }
+    }
+
     /* ============================================================
-       10 RETRO CRT & BROADCAST GLITCH VARIATIONS (500ms)
+       10 DRAWN-OUT RETRO CRT & BROADCAST GLITCH VARIATIONS (5–10s)
     ============================================================ */
 
     /* 1. Chromatic Horizontal Shift */
     .view.glitch-shift {
       z-index: 3;
-      animation: glitchShiftAnim 0.5s steps(2, end) forwards;
+      transition: none !important;
+      animation: glitchShiftAnim var(--tx-duration, 7s) steps(2, end) forwards;
     }
     @keyframes glitchShiftAnim {
-      0%   { transform: translate(0, 0); filter: hue-rotate(0deg); }
-      20%  { transform: translate(-22px, 5px) skewX(-5deg); filter: hue-rotate(95deg) contrast(1.45); }
-      45%  { transform: translate(26px, -6px) skewX(7deg); filter: invert(0.18) saturate(2.2); }
-      70%  { transform: translate(-14px, 3px); filter: hue-rotate(-95deg); }
-      100% { transform: translate(0, 0); filter: none; }
+      0%   { opacity: 1; transform: translate(0, 0); filter: none; }
+      12%  { opacity: 1; transform: translate(-6px, 1px); filter: hue-rotate(25deg); }
+      22%  { opacity: 1; transform: translate(0, 0); filter: none; }
+      32%  { opacity: 0.95; transform: translate(18px, -4px) skewX(-3deg); filter: hue-rotate(85deg) contrast(1.4); }
+      44%  { opacity: 0.9; transform: translate(-24px, 6px) skewX(5deg); filter: invert(0.12) saturate(2); }
+      56%  { opacity: 0.85; transform: translate(8px, -2px); filter: hue-rotate(-60deg); }
+      68%  { opacity: 0.72; transform: translate(-36px, 9px) skewX(-8deg); filter: hue-rotate(150deg) contrast(1.8); }
+      80%  { opacity: 0.48; transform: translate(42px, -10px) skewX(9deg); filter: invert(0.25) saturate(2.8); }
+      91%  { opacity: 0.22; transform: translate(-28px, 4px); filter: hue-rotate(-140deg); }
+      100% { opacity: 0; transform: translate(0, 0); filter: none; }
     }
 
     /* 2. Horizontal Slice Split */
     .view.glitch-split {
       z-index: 3;
-      animation: glitchSplitAnim 0.5s steps(2, end) forwards;
+      transition: none !important;
+      animation: glitchSplitAnim var(--tx-duration, 7s) steps(2, end) forwards;
     }
     @keyframes glitchSplitAnim {
-      0%   { clip-path: inset(0 0 0 0); transform: translateX(0); }
-      20%  { clip-path: inset(10% 0 55% 0); transform: translateX(32px); filter: hue-rotate(130deg) contrast(1.5); }
-      45%  { clip-path: inset(48% 0 12% 0); transform: translateX(-34px); filter: saturate(2.4); }
-      70%  { clip-path: inset(25% 0 28% 0); transform: translateX(18px); }
-      100% { clip-path: inset(0 0 0 0); transform: translateX(0); }
+      0%   { opacity: 1; clip-path: inset(0 0 0 0); transform: translateX(0); }
+      14%  { opacity: 1; clip-path: inset(4% 0 72% 0); transform: translateX(12px); filter: hue-rotate(40deg); }
+      24%  { opacity: 1; clip-path: inset(0 0 0 0); transform: translateX(0); }
+      36%  { opacity: 0.95; clip-path: inset(18% 0 46% 0); transform: translateX(-28px); filter: hue-rotate(110deg) contrast(1.45); }
+      48%  { opacity: 0.88; clip-path: inset(54% 0 12% 0); transform: translateX(34px); filter: saturate(2.2); }
+      60%  { opacity: 0.78; clip-path: inset(8% 0 64% 0); transform: translateX(-22px); }
+      72%  { opacity: 0.6; clip-path: inset(38% 0 22% 0); transform: translateX(46px); filter: hue-rotate(210deg) contrast(1.8); }
+      85%  { opacity: 0.34; clip-path: inset(64% 0 6% 0); transform: translateX(-52px); filter: invert(0.2); }
+      94%  { opacity: 0.14; clip-path: inset(24% 0 48% 0); transform: translateX(26px); }
+      100% { opacity: 0; clip-path: inset(0 0 0 0); transform: translateX(0); }
     }
 
     /* 3. Vertical Sync Tear */
     .view.glitch-tear {
       z-index: 3;
-      animation: glitchTearAnim 0.5s steps(3, end) forwards;
+      transition: none !important;
+      animation: glitchTearAnim var(--tx-duration, 7s) steps(3, end) forwards;
     }
     @keyframes glitchTearAnim {
-      0%   { transform: scaleY(1) translateX(0); filter: brightness(1); }
-      20%  { transform: scaleY(1.06) translateX(-30px); filter: brightness(1.9) contrast(1.6); }
-      40%  { transform: scaleY(0.94) translateX(36px); filter: hue-rotate(180deg); }
-      65%  { transform: scaleY(1.03) translateX(-16px); }
-      100% { transform: scaleY(1) translateX(0); filter: brightness(1); }
+      0%   { opacity: 1; transform: scaleY(1) translateX(0); filter: brightness(1); }
+      15%  { opacity: 1; transform: scaleY(1.02) translateX(-10px); filter: brightness(1.25); }
+      26%  { opacity: 1; transform: scaleY(1) translateX(0); }
+      38%  { opacity: 0.94; transform: scaleY(1.06) translateX(24px); filter: brightness(1.6) contrast(1.4); }
+      50%  { opacity: 0.86; transform: scaleY(0.95) translateX(-30px); filter: hue-rotate(120deg); }
+      64%  { opacity: 0.72; transform: scaleY(1.08) translateX(38px); filter: brightness(2.1) contrast(1.8); }
+      78%  { opacity: 0.45; transform: scaleY(0.91) translateX(-44px); filter: hue-rotate(220deg); }
+      90%  { opacity: 0.18; transform: scaleY(1.04) translateX(20px); }
+      100% { opacity: 0; transform: scaleY(1) translateX(0); filter: brightness(1); }
     }
 
     /* 4. VHS Tracking Bar Roll */
     .view.glitch-vhs-track {
       z-index: 3;
-      animation: glitchVhsTrackAnim 0.5s linear forwards;
+      transition: none !important;
+      animation: glitchVhsTrackAnim var(--tx-duration, 7s) linear forwards;
     }
     @keyframes glitchVhsTrackAnim {
-      0%   { clip-path: inset(0 0 0 0); transform: translateX(0) skewX(0deg); filter: grayscale(0); }
-      25%  { clip-path: inset(0 0 65% 0); transform: translateX(-42px) skewX(14deg); filter: grayscale(0.8) contrast(2.2) brightness(1.5); }
-      50%  { clip-path: inset(35% 0 30% 0); transform: translateX(48px) skewX(-16deg); filter: grayscale(0.9) contrast(2.5); }
-      75%  { clip-path: inset(68% 0 0 0); transform: translateX(-28px) skewX(10deg); filter: grayscale(0.5) brightness(1.4); }
-      100% { clip-path: inset(0 0 0 0); transform: translateX(0) skewX(0deg); filter: none; }
+      0%   { opacity: 1; clip-path: inset(0 0 0 0); transform: translateX(0) skewX(0deg); filter: none; }
+      18%  { opacity: 1; clip-path: inset(0 0 78% 0); transform: translateX(-18px) skewX(6deg); filter: grayscale(0.4) contrast(1.5); }
+      35%  { opacity: 0.94; clip-path: inset(18% 0 54% 0); transform: translateX(32px) skewX(-10deg); filter: grayscale(0.75) contrast(2) brightness(1.4); }
+      52%  { opacity: 0.84; clip-path: inset(44% 0 28% 0); transform: translateX(-44px) skewX(14deg); filter: grayscale(0.9) contrast(2.4); }
+      70%  { opacity: 0.62; clip-path: inset(66% 0 8% 0); transform: translateX(52px) skewX(-16deg); filter: grayscale(0.8) brightness(1.6); }
+      86%  { opacity: 0.28; clip-path: inset(82% 0 0 0); transform: translateX(-36px) skewX(12deg); filter: grayscale(1) contrast(2.6); }
+      100% { opacity: 0; clip-path: inset(0 0 0 0); transform: translateX(0) skewX(0deg); filter: none; }
     }
 
     /* 5. Analog CRT Beam Collapse */
     .view.glitch-crt-collapse {
       z-index: 3;
-      animation: glitchCrtCollapseAnim 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transition: none !important;
+      animation: glitchCrtCollapseAnim var(--tx-duration, 7s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     @keyframes glitchCrtCollapseAnim {
-      0%   { transform: scale(1, 1); filter: brightness(1); }
-      35%  { transform: scale(1.08, 0.018); filter: brightness(3.2) contrast(2); }
-      65%  { transform: scale(0.08, 0.012); filter: brightness(4); }
-      100% { transform: scale(0, 0); filter: brightness(0); }
+      0%   { opacity: 1; transform: scale(1, 1); filter: brightness(1); }
+      25%  { opacity: 1; transform: scale(1.02, 0.92); filter: brightness(1.35) contrast(1.3); }
+      48%  { opacity: 0.96; transform: scale(1.05, 0.45); filter: brightness(1.9) contrast(1.7); }
+      70%  { opacity: 0.92; transform: scale(1.08, 0.024); filter: brightness(3.2) contrast(2.2); }
+      88%  { opacity: 0.75; transform: scale(0.12, 0.012); filter: brightness(4); }
+      100% { opacity: 0; transform: scale(0, 0); filter: brightness(0); }
     }
 
     /* 6. RGB Channel Bleed & Pulse */
     .view.glitch-rgb-bleed {
       z-index: 3;
-      animation: glitchRgbBleedAnim 0.5s steps(3, end) forwards;
+      transition: none !important;
+      animation: glitchRgbBleedAnim var(--tx-duration, 7s) steps(3, end) forwards;
     }
     @keyframes glitchRgbBleedAnim {
-      0%   { transform: translate(0, 0) scale(1); filter: saturate(1) hue-rotate(0deg); }
-      25%  { transform: translate(16px, -8px) scale(1.02); filter: saturate(4.5) hue-rotate(110deg) contrast(1.6); }
-      50%  { transform: translate(-20px, 10px) scale(0.99); filter: saturate(5) hue-rotate(240deg) invert(0.25); }
-      75%  { transform: translate(12px, -4px) scale(1.01); filter: saturate(3) hue-rotate(60deg); }
-      100% { transform: translate(0, 0) scale(1); filter: none; }
+      0%   { opacity: 1; transform: translate(0, 0) scale(1); filter: none; }
+      18%  { opacity: 1; transform: translate(8px, -3px) scale(1.01); filter: saturate(2.2) hue-rotate(45deg); }
+      36%  { opacity: 0.94; transform: translate(-14px, 6px) scale(1.02); filter: saturate(3.8) hue-rotate(120deg) contrast(1.5); }
+      55%  { opacity: 0.82; transform: translate(22px, -9px) scale(0.99); filter: saturate(5) hue-rotate(240deg) invert(0.2); }
+      75%  { opacity: 0.52; transform: translate(-26px, 11px) scale(1.03); filter: saturate(4.5) hue-rotate(310deg) contrast(1.9); }
+      90%  { opacity: 0.2; transform: translate(14px, -5px); filter: saturate(3) hue-rotate(90deg); }
+      100% { opacity: 0; transform: translate(0, 0) scale(1); filter: none; }
     }
 
     /* 7. Interlace Comb & Phase Warp */
     .view.glitch-interlace {
       z-index: 3;
-      animation: glitchInterlaceAnim 0.5s steps(4, end) forwards;
+      transition: none !important;
+      animation: glitchInterlaceAnim var(--tx-duration, 7s) steps(4, end) forwards;
     }
     @keyframes glitchInterlaceAnim {
-      0%   { transform: skewY(0deg) translateX(0); filter: contrast(1); }
-      20%  { transform: skewY(3.5deg) translateX(-24px); filter: contrast(1.8) brightness(1.3); }
-      40%  { transform: skewY(-4deg) translateX(28px); filter: invert(0.85) hue-rotate(180deg); }
-      60%  { transform: skewY(2.5deg) translateX(-18px); filter: contrast(2); }
-      80%  { transform: skewY(-1.5deg) translateX(10px); }
-      100% { transform: skewY(0deg) translateX(0); filter: none; }
+      0%   { opacity: 1; transform: skewY(0deg) translateX(0); filter: contrast(1); }
+      18%  { opacity: 1; transform: skewY(1.2deg) translateX(-10px); filter: contrast(1.35); }
+      35%  { opacity: 0.92; transform: skewY(-2.4deg) translateX(18px); filter: contrast(1.7) brightness(1.25); }
+      52%  { opacity: 0.8; transform: skewY(3.5deg) translateX(-26px); filter: invert(0.75) hue-rotate(180deg); }
+      70%  { opacity: 0.56; transform: skewY(-4.2deg) translateX(32px); filter: contrast(2.2); }
+      86%  { opacity: 0.24; transform: skewY(2deg) translateX(-16px); filter: invert(0.3); }
+      100% { opacity: 0; transform: skewY(0deg) translateX(0); filter: none; }
     }
 
     /* 8. Vertical Hold Roll */
     .view.glitch-roll {
       z-index: 3;
-      animation: glitchRollAnim 0.5s ease-in-out forwards;
+      transition: none !important;
+      animation: glitchRollAnim var(--tx-duration, 7s) ease-in-out forwards;
     }
     @keyframes glitchRollAnim {
-      0%   { transform: translateY(0%); filter: brightness(1); }
-      30%  { transform: translateY(-28%); filter: brightness(1.35) contrast(1.4); }
-      60%  { transform: translateY(36%); filter: hue-rotate(75deg) contrast(1.6); }
-      85%  { transform: translateY(-12%); }
-      100% { transform: translateY(0%); filter: none; }
+      0%   { opacity: 1; transform: translateY(0%); filter: brightness(1); }
+      20%  { opacity: 1; transform: translateY(-12%); filter: brightness(1.15); }
+      40%  { opacity: 0.92; transform: translateY(22%); filter: brightness(1.35) contrast(1.4); }
+      62%  { opacity: 0.74; transform: translateY(-38%); filter: hue-rotate(85deg) contrast(1.65); }
+      82%  { opacity: 0.36; transform: translateY(48%); filter: brightness(1.6) contrast(1.9); }
+      100% { opacity: 0; transform: translateY(-65%); filter: none; }
     }
 
     /* 9. Static Burst & Micro-Shake */
     .view.glitch-static-burst {
       z-index: 3;
-      animation: glitchStaticBurstAnim 0.5s steps(2, end) forwards;
+      transition: none !important;
+      animation: glitchStaticBurstAnim var(--tx-duration, 7s) steps(2, end) forwards;
     }
     @keyframes glitchStaticBurstAnim {
-      0%   { transform: translate(0, 0); filter: brightness(1) grayscale(0); }
-      15%  { transform: translate(-14px, 12px); filter: brightness(2.6) grayscale(1) contrast(3); }
-      30%  { transform: translate(18px, -14px); filter: invert(1) grayscale(1) contrast(2.5); }
-      50%  { transform: translate(-16px, -8px); filter: brightness(2.2) grayscale(0.9) contrast(2.8); }
-      75%  { transform: translate(10px, 9px); filter: brightness(1.5) grayscale(0.6); }
-      100% { transform: translate(0, 0); filter: none; }
+      0%   { opacity: 1; transform: translate(0, 0); filter: none; }
+      15%  { opacity: 1; transform: translate(-6px, 4px); filter: brightness(1.4) grayscale(0.35) contrast(1.5); }
+      30%  { opacity: 0.95; transform: translate(10px, -8px); filter: brightness(1.9) grayscale(0.7) contrast(2.1); }
+      48%  { opacity: 0.85; transform: translate(-14px, 12px); filter: invert(0.85) grayscale(1) contrast(2.5); }
+      66%  { opacity: 0.62; transform: translate(18px, -14px); filter: brightness(2.4) grayscale(0.95) contrast(2.8); }
+      84%  { opacity: 0.28; transform: translate(-12px, 9px); filter: invert(0.5) grayscale(0.8); }
+      100% { opacity: 0; transform: translate(0, 0); filter: none; }
     }
 
     /* 10. Anamorphic Pixel Crush */
     .view.glitch-pixel-crush {
       z-index: 3;
-      animation: glitchPixelCrushAnim 0.5s steps(3, end) forwards;
+      transition: none !important;
+      animation: glitchPixelCrushAnim var(--tx-duration, 7s) steps(3, end) forwards;
     }
     @keyframes glitchPixelCrushAnim {
-      0%   { transform: scaleX(1) scaleY(1); filter: contrast(1) saturate(1); }
-      25%  { transform: scaleX(1.22) scaleY(0.84); filter: contrast(2.6) saturate(3) hue-rotate(-65deg); }
-      55%  { transform: scaleX(0.78) scaleY(1.18); filter: contrast(3) saturate(0.2) invert(0.2); }
-      80%  { transform: scaleX(1.08) scaleY(0.95); filter: contrast(1.8); }
-      100% { transform: scaleX(1) scaleY(1); filter: none; }
+      0%   { opacity: 1; transform: scaleX(1) scaleY(1); filter: none; }
+      20%  { opacity: 1; transform: scaleX(1.08) scaleY(0.94); filter: contrast(1.5) saturate(1.8); }
+      42%  { opacity: 0.92; transform: scaleX(0.86) scaleY(1.12); filter: contrast(2.2) saturate(2.8) hue-rotate(-55deg); }
+      64%  { opacity: 0.68; transform: scaleX(1.24) scaleY(0.82); filter: contrast(2.8) saturate(0.25) invert(0.2); }
+      84%  { opacity: 0.3; transform: scaleX(0.76) scaleY(1.22); filter: contrast(3.2) hue-rotate(110deg); }
+      100% { opacity: 0; transform: scaleX(1) scaleY(1); filter: none; }
     }
 
     /* Floating Auto-Cycle & Test Preview HUD Pill */
@@ -918,7 +975,8 @@
         </div>
 
         <div class="header-actions">
-          <button class="top-btn" id="btn-test-transitions" title="Test Transitions Between Two Projects">⚡ Test Transitions</button>
+          <button class="top-btn" id="btn-toggle-audio" title="Toggle Glitch Static & Crackle Audio">🔊 Audio: ON</button>
+          <button class="top-btn" id="btn-test-transitions" title="Test 5–10s Glitch Transitions Between Two Projects">⚡ Test Transitions</button>
           <button class="top-btn" id="btn-start-cycle" title="Start Auto-Cycle Rotation">▶ Auto-Cycle</button>
           <button class="top-btn" id="btn-open-config" title="Configure Projects & Auto-Cycle (C)">⚙ Config</button>
         </div>
@@ -951,9 +1009,9 @@
 
       <!-- Preview-Only Controls -->
       <select class="hud-select" id="hud-effect-select" style="display:none;" title="Select Transition Effect">
+        <option value="random-glitch">Random Glitch Only (5–10s)</option>
         <option value="random-mix">Random (80% Fade / 20% Glitch)</option>
-        <option value="random-glitch">Random Glitch Only (10 Types)</option>
-        <option value="fade-out">Fade Out (Standard)</option>
+        <option value="fade-out">Fade Out (Standard 0.8s)</option>
         <option value="glitch-shift">1. Glitch: Chromatic Shift</option>
         <option value="glitch-split">2. Glitch: Slice Split</option>
         <option value="glitch-tear">3. Glitch: Sync Tear</option>
@@ -968,6 +1026,7 @@
       <button class="hud-btn" id="hud-auto-preview-btn" style="display:none;">Auto-Swap: OFF</button>
 
       <!-- Shared Controls -->
+      <button class="hud-btn" id="hud-audio-btn">🔊 Audio: ON</button>
       <button class="hud-btn" id="hud-pause-btn">Pause</button>
       <button class="hud-btn" id="hud-next-btn">Next ⏭</button>
       <button class="hud-btn" id="hud-exit-btn">✕ Menu</button>
@@ -1040,7 +1099,7 @@
         <!-- Auto-Cycle & Idle Settings -->
         <section class="cfg-section">
           <div class="cfg-section-title">
-            <span>Auto-Cycle &amp; Kiosk Timing</span>
+            <span>Auto-Cycle, Glitch Audio &amp; Kiosk Timing</span>
             <button class="btn btn-secondary btn-sm" id="btn-cfg-test-transitions" type="button">⚡ Test Transitions</button>
           </div>
 
@@ -1049,6 +1108,13 @@
               <label class="toggle-row">
                 <input type="checkbox" id="cfg-autocycle-enabled" />
                 <span>Enable Auto-Cycle Mode</span>
+              </label>
+            </div>
+
+            <div class="field">
+              <label class="toggle-row">
+                <input type="checkbox" id="cfg-glitch-audio" checked />
+                <span>Glitch Static &amp; Crackle Audio</span>
               </label>
             </div>
 
@@ -1099,7 +1165,7 @@
     (function () {
       const GITHUB_USER = 'the-merg';
       const BASE_HOST = `https://${GITHUB_USER}.github.io`;
-      const STORAGE_KEY = 'project_menu_config_v2';
+      const STORAGE_KEY = 'project_menu_config_v3';
 
       const GLITCH_CLASSES = [
         'glitch-shift',
@@ -1116,6 +1182,7 @@
 
       const DEFAULT_CONFIG = {
         autoCycleEnabled: false,
+        glitchAudioEnabled: true,
         timingMode: 'uniform',
         globalMinutes: 30,
         idleAutoStartMinutes: 0,
@@ -1158,10 +1225,156 @@
       let hudHideTimeout = null;
       let activeFrameId = 'cycle-frame-a';
       let isTransitioning = false;
+      let transitionFinishTimer = null;
 
       // Idle timer state
       let lastInteractionTime = Date.now();
 
+      /* -------------------------------------------------------
+         Web Audio API CRT Static, Crackle & Sync-Pop Synthesizer
+      ------------------------------------------------------- */
+      let audioCtx = null;
+      let activeAudioNodes = [];
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function stopGlitchAudio() {
+        activeAudioNodes.forEach(node => {
+          try {
+            if (typeof node.stop === 'function') node.stop();
+            if (typeof node.disconnect === 'function') node.disconnect();
+          } catch (_) {}
+        });
+        activeAudioNodes = [];
+      }
+
+      function playGlitchStaticAudio(durationSec, effectName = '') {
+        if (!config.glitchAudioEnabled) return;
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        stopGlitchAudio();
+
+        const now = ctx.currentTime;
+        const sampleRate = ctx.sampleRate;
+        const totalSamples = Math.max(1, Math.floor(sampleRate * durationSec));
+
+        // 1. Procedural Analog Static + Sparse Electrical Crackle Buffer
+        const noiseBuffer = ctx.createBuffer(1, totalSamples, sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+
+        let lastOut = 0;
+        for (let i = 0; i < totalSamples; i++) {
+          const progress = i / totalSamples;
+          // Build up intensity across the first 75%, then taper off as sync locks
+          const env = progress < 0.75
+            ? 0.25 + 0.75 * (progress / 0.75)
+            : Math.max(0, 1 - (progress - 0.75) / 0.25);
+
+          const white = Math.random() * 2 - 1;
+          // Pink-ish low-end warmth mixed with crisp static hiss
+          lastOut = (lastOut + 0.08 * white) / 1.08;
+          let sample = (lastOut * 1.6 + white * 0.45) * 0.22 * env;
+
+          // Random sharp vinyl/CRT static crackle spikes
+          if (Math.random() < (0.0018 + 0.004 * env)) {
+            sample += (Math.random() > 0.5 ? 1 : -1) * (0.45 + Math.random() * 0.45) * env;
+          }
+
+          // Occasional rhythmic VHS / sync buzz bursts
+          if (Math.sin(progress * Math.PI * 14) > 0.78) {
+            sample += (Math.random() * 2 - 1) * 0.16 * env;
+          }
+
+          data[i] = Math.max(-0.95, Math.min(0.95, sample));
+        }
+
+        const noiseSource = ctx.createBufferSource();
+        noiseSource.buffer = noiseBuffer;
+
+        // Bandpass filter to shape it like a real television RF/CRT static hiss
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1400, now);
+        filter.frequency.linearRampToValueAtTime(2400, now + durationSec * 0.7);
+        filter.frequency.linearRampToValueAtTime(900, now + durationSec);
+        filter.Q.setValueAtTime(0.85, now);
+
+        const masterGain = ctx.createGain();
+        masterGain.gain.setValueAtTime(0.01, now);
+        masterGain.gain.linearRampToValueAtTime(0.32, now + 0.25);
+        masterGain.gain.setValueAtTime(0.32, now + Math.max(0.3, durationSec - 0.35));
+        masterGain.gain.linearRampToValueAtTime(0.0001, now + durationSec);
+
+        noiseSource.connect(filter);
+        filter.connect(masterGain);
+        masterGain.connect(ctx.destination);
+
+        // 2. Subtle 60Hz CRT Mains / Sync Hum underneath
+        const humOsc = ctx.createOscillator();
+        humOsc.type = 'sawtooth';
+        humOsc.frequency.setValueAtTime(60, now);
+        if (effectName === 'glitch-crt-collapse') {
+          humOsc.frequency.exponentialRampToValueAtTime(28, now + durationSec);
+        }
+
+        const humFilter = ctx.createBiquadFilter();
+        humFilter.type = 'lowpass';
+        humFilter.frequency.setValueAtTime(180, now);
+
+        const humGain = ctx.createGain();
+        humGain.gain.setValueAtTime(0.04, now);
+        humGain.gain.linearRampToValueAtTime(0.07, now + durationSec * 0.6);
+        humGain.gain.linearRampToValueAtTime(0.0001, now + durationSec);
+
+        humOsc.connect(humFilter);
+        humFilter.connect(humGain);
+        humGain.connect(ctx.destination);
+
+        noiseSource.start(now);
+        noiseSource.stop(now + durationSec);
+        humOsc.start(now);
+        humOsc.stop(now + durationSec);
+
+        activeAudioNodes.push(noiseSource, filter, masterGain, humOsc, humFilter, humGain);
+      }
+
+      function syncAudioButtons() {
+        const label = config.glitchAudioEnabled ? '🔊 Audio: ON' : '🔇 Audio: OFF';
+        const mainBtn = document.getElementById('btn-toggle-audio');
+        const hudBtn = document.getElementById('hud-audio-btn');
+        if (mainBtn) {
+          mainBtn.textContent = label;
+          mainBtn.classList.toggle('audio-muted', !config.glitchAudioEnabled);
+        }
+        if (hudBtn) {
+          hudBtn.textContent = label;
+        }
+      }
+
+      function toggleGlitchAudio() {
+        config.glitchAudioEnabled = !config.glitchAudioEnabled;
+        if (config.glitchAudioEnabled) {
+          ensureAudioContext();
+        } else {
+          stopGlitchAudio();
+        }
+        saveConfig();
+        syncAudioButtons();
+      }
+
+      /* -------------------------------------------------------
+         Configuration Load / Save & URL Resolution
+      ------------------------------------------------------- */
       function loadConfig() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -1344,6 +1557,7 @@
           `;
 
           btn.addEventListener('click', () => {
+            ensureAudioContext();
             launchProject(proj);
           });
 
@@ -1358,6 +1572,8 @@
           cycleBtn.classList.remove('cycle-active');
           cycleBtn.textContent = '▶ Auto-Cycle';
         }
+
+        syncAudioButtons();
       }
 
       function launchProject(proj) {
@@ -1374,10 +1590,15 @@
       }
 
       /* -------------------------------------------------------
-         Dual-View Crossfade & 10-Variant CRT Glitch Engine
+         Dual-View Crossfade & 5–10s CRT Glitch + Static Audio Engine
       ------------------------------------------------------- */
       function transitionViews(currentView, nextView, forcedEffect = 'random-mix') {
         isTransitioning = true;
+        if (transitionFinishTimer) {
+          clearTimeout(transitionFinishTimer);
+          transitionFinishTimer = null;
+        }
+
         let chosenEffect = 'fade-out';
 
         if (forcedEffect === 'random-glitch') {
@@ -1391,27 +1612,50 @@
           }
         }
 
-        currentView.classList.add(chosenEffect);
+        const isGlitchEffect = chosenEffect !== 'fade-out';
+        // Glitches are drawn out randomly between 5.0s and 10.0s; standard fade is 0.8s
+        const durationSec = isGlitchEffect
+          ? Number((5 + Math.random() * 5).toFixed(1))
+          : 0.8;
+        const durationMs = Math.round(durationSec * 1000);
+
+        currentView.style.setProperty('--tx-duration', `${durationSec}s`);
+        nextView.style.setProperty('--tx-duration', `${durationSec}s`);
 
         const effectBadge = document.getElementById('hud-last-effect');
         if (effectBadge && previewMode) {
-          effectBadge.textContent = `FX: ${chosenEffect}`;
+          effectBadge.textContent = `FX: ${chosenEffect} (${durationSec}s)`;
         }
 
-        // Force reflow and apply opacity shift
-        requestAnimationFrame(() => {
-          currentView.style.opacity = '0';
-          nextView.style.opacity = '1';
-        });
+        if (isGlitchEffect) {
+          currentView.classList.add(chosenEffect);
+          nextView.classList.add('incoming-bleed');
+          playGlitchStaticAudio(durationSec, chosenEffect);
+        } else {
+          currentView.classList.add('fade-out');
+          requestAnimationFrame(() => {
+            currentView.style.opacity = '0';
+            nextView.style.opacity = '1';
+          });
+        }
 
-        setTimeout(() => {
+        transitionFinishTimer = setTimeout(() => {
           currentView.className = 'view';
+          currentView.style.opacity = '0';
+          currentView.style.removeProperty('--tx-duration');
+
           nextView.className = 'view active';
+          nextView.style.opacity = '1';
+          nextView.style.removeProperty('--tx-duration');
+
+          stopGlitchAudio();
           isTransitioning = false;
+          transitionFinishTimer = null;
+
           if (!previewMode) {
             currentView.src = 'about:blank';
           }
-        }, 500);
+        }, durationMs);
       }
 
       function loadCycleProjectWithTransition(projectUrl, isInitial = false, forcedEffect = 'random-mix') {
@@ -1436,7 +1680,6 @@
         nextView.className = 'view';
         nextView.style.opacity = '0';
 
-        // In preview mode between 2 projects, if nextView already has the target URL loaded, swap immediately
         if (previewMode && nextView.dataset.loadedUrl === projectUrl) {
           activeFrameId = nextView.id;
           transitionViews(currentView, nextView, forcedEffect);
@@ -1461,6 +1704,7 @@
          Test Transitions Previewer (Between 2 Configured Projects)
       ------------------------------------------------------- */
       function startTransitionPreview() {
+        ensureAudioContext();
         const sourceProjects = (draftConfig && document.getElementById('config-modal').classList.contains('open'))
           ? draftConfig.projects
           : config.projects;
@@ -1486,12 +1730,12 @@
         document.getElementById('hud-timer').style.display = 'none';
         document.getElementById('hud-pause-btn').style.display = 'none';
         document.getElementById('hud-last-effect').style.display = 'inline-block';
-        document.getElementById('hud-last-effect').textContent = 'FX: READY';
+        document.getElementById('hud-last-effect').textContent = 'FX: READY (5–10s)';
         document.getElementById('hud-effect-select').style.display = 'inline-block';
         document.getElementById('hud-effect-select').value = 'random-glitch';
         document.getElementById('hud-auto-preview-btn').style.display = 'inline-block';
         document.getElementById('hud-auto-preview-btn').classList.remove('active-toggle');
-        document.getElementById('hud-auto-preview-btn').textContent = 'Auto-Swap: OFF';
+        document.getElementById('hud-auto-preview-btn').textContent = 'Auto-Loop: OFF';
         document.getElementById('hud-next-btn').textContent = '⚡ Swap Now';
 
         document.getElementById('cycle-overlay').classList.add('active');
@@ -1504,7 +1748,6 @@
         document.getElementById('hud-project-name').textContent =
           `PREVIEW: ${p0.title || formatTitleFromSlug(p0.slug)} ↔ ${p1.title || formatTitleFromSlug(p1.slug)}`;
 
-        // Preload both projects into Frame A and Frame B so swaps trigger instantaneously
         const frameA = document.getElementById('cycle-frame-a');
         const frameB = document.getElementById('cycle-frame-b');
         activeFrameId = 'cycle-frame-a';
@@ -1519,14 +1762,16 @@
         frameB.src = url1;
 
         if (cycleIntervalId) clearInterval(cycleIntervalId);
+        // Check every 1.5s; if Auto-Loop is ON and previous 5–10s glitch finished, launch next swap
         cycleIntervalId = setInterval(() => {
           if (!cycleRunning || !previewMode || !previewAutoLoop || isTransitioning) return;
           triggerPreviewSwap();
-        }, 3000);
+        }, 1500);
       }
 
       function triggerPreviewSwap() {
         if (isTransitioning || !previewPair.length) return;
+        ensureAudioContext();
         previewIndex = (previewIndex + 1) % 2;
         const targetProj = previewPair[previewIndex];
         const chosenEffect = document.getElementById('hud-effect-select').value;
@@ -1548,6 +1793,7 @@
       }
 
       function startAutoCycle() {
+        ensureAudioContext();
         cycleQueue = getActiveCycleQueue();
         if (!cycleQueue.length) {
           alert('No projects have a cycle duration greater than 0 minutes. Update durations in Config.');
@@ -1604,7 +1850,7 @@
           triggerPreviewSwap();
           return;
         }
-        if (!cycleQueue.length) return;
+        if (!cycleQueue.length || isTransitioning) return;
         activateCycleItem((cycleQueueIndex + 1) % cycleQueue.length, false);
         revealCycleHud();
       }
@@ -1614,6 +1860,12 @@
         cyclePaused = false;
         previewMode = false;
         previewAutoLoop = false;
+        isTransitioning = false;
+        if (transitionFinishTimer) {
+          clearTimeout(transitionFinishTimer);
+          transitionFinishTimer = null;
+        }
+        stopGlitchAudio();
         if (cycleIntervalId) {
           clearInterval(cycleIntervalId);
           cycleIntervalId = null;
@@ -1621,6 +1873,8 @@
         document.getElementById('cycle-overlay').classList.remove('active');
         const frameA = document.getElementById('cycle-frame-a');
         const frameB = document.getElementById('cycle-frame-b');
+        frameA.className = 'view active';
+        frameB.className = 'view';
         frameA.src = 'about:blank';
         frameB.src = 'about:blank';
         delete frameA.dataset.loadedUrl;
@@ -1662,6 +1916,7 @@
         document.getElementById('btn-add-anyway').style.display = 'none';
 
         document.getElementById('cfg-autocycle-enabled').checked = !!draftConfig.autoCycleEnabled;
+        document.getElementById('cfg-glitch-audio').checked = draftConfig.glitchAudioEnabled !== false;
         document.getElementById('cfg-timing-mode').value = draftConfig.timingMode || 'uniform';
         document.getElementById('cfg-global-mins').value = draftConfig.globalMinutes ?? 30;
         document.getElementById('cfg-idle-mins').value = draftConfig.idleAutoStartMinutes ?? 0;
@@ -1843,7 +2098,7 @@
       let focusedElement = null;
 
       function getFocusableItems() {
-        return Array.from(document.querySelectorAll('#btn-test-transitions, #btn-start-cycle, #btn-open-config, .project-card'));
+        return Array.from(document.querySelectorAll('#btn-toggle-audio, #btn-test-transitions, #btn-start-cycle, #btn-open-config, .project-card'));
       }
 
       function setFocus(el) {
@@ -1935,6 +2190,8 @@
       /* -------------------------------------------------------
          Event Listeners & Boot
       ------------------------------------------------------- */
+      document.getElementById('btn-toggle-audio').addEventListener('click', toggleGlitchAudio);
+      document.getElementById('hud-audio-btn').addEventListener('click', toggleGlitchAudio);
       document.getElementById('btn-test-transitions').addEventListener('click', startTransitionPreview);
       document.getElementById('btn-cfg-test-transitions').addEventListener('click', startTransitionPreview);
       document.getElementById('btn-start-cycle').addEventListener('click', startAutoCycle);
@@ -2005,6 +2262,7 @@
           if (!Array.isArray(parsed.projects)) throw new Error('Invalid projects array');
           draftConfig = { ...structuredClone(DEFAULT_CONFIG), ...parsed };
           document.getElementById('cfg-autocycle-enabled').checked = !!draftConfig.autoCycleEnabled;
+          document.getElementById('cfg-glitch-audio').checked = draftConfig.glitchAudioEnabled !== false;
           document.getElementById('cfg-timing-mode').value = draftConfig.timingMode || 'uniform';
           document.getElementById('cfg-global-mins').value = draftConfig.globalMinutes ?? 30;
           document.getElementById('cfg-idle-mins').value = draftConfig.idleAutoStartMinutes ?? 0;
@@ -2018,6 +2276,7 @@
       document.getElementById('btn-reset-defaults').addEventListener('click', () => {
         draftConfig = structuredClone(DEFAULT_CONFIG);
         document.getElementById('cfg-autocycle-enabled').checked = draftConfig.autoCycleEnabled;
+        document.getElementById('cfg-glitch-audio').checked = draftConfig.glitchAudioEnabled;
         document.getElementById('cfg-timing-mode').value = draftConfig.timingMode;
         document.getElementById('cfg-global-mins').value = draftConfig.globalMinutes;
         document.getElementById('cfg-idle-mins').value = draftConfig.idleAutoStartMinutes;
@@ -2028,6 +2287,7 @@
 
       document.getElementById('btn-save-config').addEventListener('click', () => {
         draftConfig.autoCycleEnabled = document.getElementById('cfg-autocycle-enabled').checked;
+        draftConfig.glitchAudioEnabled = document.getElementById('cfg-glitch-audio').checked;
         draftConfig.timingMode = document.getElementById('cfg-timing-mode').value;
         draftConfig.globalMinutes = Math.max(1, Number(document.getElementById('cfg-global-mins').value) || 30);
         draftConfig.idleAutoStartMinutes = Math.max(0, Number(document.getElementById('cfg-idle-mins').value) || 0);
@@ -2042,7 +2302,7 @@
       document.getElementById('hud-auto-preview-btn').addEventListener('click', () => {
         previewAutoLoop = !previewAutoLoop;
         const btn = document.getElementById('hud-auto-preview-btn');
-        btn.textContent = previewAutoLoop ? 'Auto-Swap: ON (3s)' : 'Auto-Swap: OFF';
+        btn.textContent = previewAutoLoop ? 'Auto-Loop: ON' : 'Auto-Loop: OFF';
         btn.classList.toggle('active-toggle', previewAutoLoop);
         if (previewAutoLoop) triggerPreviewSwap();
       });
@@ -2065,6 +2325,7 @@
       // Global Keyboard / Remote D-Pad handler
       document.addEventListener('keydown', (e) => {
         lastInteractionTime = Date.now();
+        ensureAudioContext();
 
         if (cycleRunning) {
           revealCycleHud();
