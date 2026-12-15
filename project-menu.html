@@ -3,1557 +3,1366 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>THE-MERG // TV Project Launcher</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <title>Project Menu — TV Launcher</title>
   <style>
     :root {
-      --bg-base: #060913;
-      --bg-radial-1: #162238;
-      --bg-radial-2: #0b1120;
-      --panel-bg: rgba(15, 23, 42, 0.72);
-      --panel-hover: rgba(23, 35, 62, 0.88);
-      --border-subtle: rgba(148, 163, 184, 0.2);
-      --border-bright: rgba(148, 163, 184, 0.38);
+      --bg-grad: radial-gradient(circle at 20% 15%, #162238 0%, #0b1120 55%, #060913 100%);
+      --panel-bg: rgba(15, 23, 42, 0.78);
+      --panel-solid: #0f172a;
+      --card-bg: rgba(30, 41, 59, 0.62);
+      --card-hover: rgba(30, 41, 59, 0.92);
+      --border: rgba(148, 163, 184, 0.22);
+      --border-strong: rgba(148, 163, 184, 0.42);
       --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent-primary: #38bdf8;
+      --text-dim: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
     }
 
     * {
       box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    input, textarea, select {
-      user-select: text;
-      -webkit-user-select: text;
+      margin: 0;
+      padding: 0;
     }
 
     html, body {
       width: 100%;
       height: 100%;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      background-color: var(--bg-base);
-      background-image:
-        radial-gradient(circle at 18% 12%, var(--bg-radial-1) 0%, transparent 48%),
-        radial-gradient(circle at 84% 85%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
-        linear-gradient(160deg, var(--bg-radial-2) 0%, var(--bg-base) 100%);
+      background: var(--bg-grad);
       color: var(--text-main);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      user-select: none;
     }
 
-    .font-mono-code {
-      font-family: 'JetBrains Mono', monospace;
+    /* Main Launcher Layout */
+    #launcher-shell {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 36px 56px 32px;
+      gap: 28px;
     }
 
-    /* Glass Panels matching Command Dashboard */
-    .glass-panel {
+    /* Top Header Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       background: var(--panel-bg);
-      border: 1px solid var(--border-subtle);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    /* Project Card Styling & TV D-Pad Focus Ring */
-    .project-card {
-      position: relative;
-      background: linear-gradient(145deg, rgba(19, 30, 54, 0.84) 0%, rgba(11, 17, 32, 0.88) 100%);
-      border: 2px solid rgba(148, 163, 184, 0.18);
-      border-radius: 22px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 32px;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                  border-color 0.22s ease,
-                  box-shadow 0.22s ease,
-                  background 0.22s ease;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .brand-title {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .telemetry-group {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .weather-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-right: 24px;
+      border-right: 1px solid var(--border);
+    }
+
+    .weather-icon {
+      font-size: 2.2rem;
+      line-height: 1;
+    }
+
+    .weather-details {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .weather-temp {
+      font-size: 1.55rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .weather-desc {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+
+    .clock-box {
+      text-align: right;
+    }
+
+    .clock-time {
+      font-size: 2.35rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+    }
+
+    .clock-date {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      margin-top: 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-btn {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+
+    .top-btn:hover,
+    .top-btn.focused {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+      transform: translateY(-2px);
       outline: none;
+    }
+
+    .top-btn.cycle-active {
+      background: rgba(52, 211, 153, 0.18);
+      border-color: var(--ok);
+      color: #d1fae5;
+    }
+
+    /* Project Grid */
+    #project-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+      grid-auto-rows: minmax(210px, 1fr);
+      gap: 28px;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    .project-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 32px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      color: var(--text-main);
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
       overflow: hidden;
     }
 
     .project-card::before {
       content: "";
       position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 15% 15%, var(--card-accent-soft, rgba(56, 189, 248, 0.16)), transparent 62%);
-      opacity: 0.65;
-      transition: opacity 0.22s ease;
-      pointer-events: none;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--card-accent, var(--accent));
+      opacity: 0.85;
     }
 
     .project-card:hover,
-    .project-card.tv-focused {
-      transform: translateY(-4px) scale(1.018);
-      border-color: var(--card-accent, #38bdf8);
-      background: linear-gradient(145deg, rgba(26, 41, 72, 0.94) 0%, rgba(13, 21, 40, 0.96) 100%);
-      box-shadow:
-        0 24px 55px rgba(0, 0, 0, 0.65),
-        0 0 0 3px var(--card-accent-ring, rgba(56, 189, 248, 0.35)),
-        0 0 36px var(--card-accent-glow, rgba(56, 189, 248, 0.25));
-      z-index: 10;
+    .project-card.focused {
+      background: var(--card-hover);
+      border-color: var(--card-accent, var(--accent));
+      transform: scale(1.022);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.6), 0 0 0 4px rgba(56, 189, 248, 0.25);
+      outline: none;
     }
 
-    .project-card:hover::before,
-    .project-card.tv-focused::before {
-      opacity: 1;
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
     }
 
-    .project-card.is-skipped {
-      opacity: 0.72;
-    }
-    .project-card.is-skipped:hover,
-    .project-card.is-skipped.tv-focused {
-      opacity: 1;
+    .card-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      flex-shrink: 0;
     }
 
-    /* Optional Retro CRT / HUD Scanline Overlay */
-    body.crt-mode::after {
-      content: "";
+    .card-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+
+    .badge.skip {
+      color: var(--text-muted);
+      border-color: rgba(100, 116, 139, 0.35);
+    }
+
+    .card-body {
+      margin-top: 18px;
+    }
+
+    .card-title {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
+    }
+
+    .card-subtitle {
+      font-size: 1rem;
+      color: var(--text-dim);
+      line-height: 1.4;
+    }
+
+    .card-footer {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Footer Hint Bar */
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      padding: 0 8px;
+      flex-shrink: 0;
+    }
+
+    .kbd-hints {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    kbd {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.78rem;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    /* Fullscreen Auto-Cycle & Transition Preview Overlay */
+    #cycle-overlay {
       position: fixed;
       inset: 0;
-      background:
-        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.24) 50%),
-        radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.45) 100%);
-      background-size: 100% 4px, 100% 100%;
+      background: #050811;
+      z-index: 900;
+      display: none;
+    }
+
+    #cycle-overlay.active {
+      display: block;
+    }
+
+    #cycle-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #050811;
+    }
+
+    .view {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      opacity: 0;
       pointer-events: none;
-      z-index: 9998;
+      transition: opacity 0.5s ease;
+      z-index: 1;
+      will-change: transform, opacity, filter, clip-path;
     }
 
-    /* Custom Scrollbar for Grids & Modals */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.4);
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.3);
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(148, 163, 184, 0.5);
+    .view.active {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 2;
     }
 
-    /* Kiosk Overlay HUD Auto-Hide */
-    #kiosk-hud {
+    .view.fade-out {
+      opacity: 0;
+      z-index: 3;
+    }
+
+    /* ============================================================
+       10 RETRO CRT & BROADCAST GLITCH VARIATIONS (500ms)
+    ============================================================ */
+
+    /* 1. Chromatic Horizontal Shift */
+    .view.glitch-shift {
+      z-index: 3;
+      animation: glitchShiftAnim 0.5s steps(2, end) forwards;
+    }
+    @keyframes glitchShiftAnim {
+      0%   { transform: translate(0, 0); filter: hue-rotate(0deg); }
+      20%  { transform: translate(-22px, 5px) skewX(-5deg); filter: hue-rotate(95deg) contrast(1.45); }
+      45%  { transform: translate(26px, -6px) skewX(7deg); filter: invert(0.18) saturate(2.2); }
+      70%  { transform: translate(-14px, 3px); filter: hue-rotate(-95deg); }
+      100% { transform: translate(0, 0); filter: none; }
+    }
+
+    /* 2. Horizontal Slice Split */
+    .view.glitch-split {
+      z-index: 3;
+      animation: glitchSplitAnim 0.5s steps(2, end) forwards;
+    }
+    @keyframes glitchSplitAnim {
+      0%   { clip-path: inset(0 0 0 0); transform: translateX(0); }
+      20%  { clip-path: inset(10% 0 55% 0); transform: translateX(32px); filter: hue-rotate(130deg) contrast(1.5); }
+      45%  { clip-path: inset(48% 0 12% 0); transform: translateX(-34px); filter: saturate(2.4); }
+      70%  { clip-path: inset(25% 0 28% 0); transform: translateX(18px); }
+      100% { clip-path: inset(0 0 0 0); transform: translateX(0); }
+    }
+
+    /* 3. Vertical Sync Tear */
+    .view.glitch-tear {
+      z-index: 3;
+      animation: glitchTearAnim 0.5s steps(3, end) forwards;
+    }
+    @keyframes glitchTearAnim {
+      0%   { transform: scaleY(1) translateX(0); filter: brightness(1); }
+      20%  { transform: scaleY(1.06) translateX(-30px); filter: brightness(1.9) contrast(1.6); }
+      40%  { transform: scaleY(0.94) translateX(36px); filter: hue-rotate(180deg); }
+      65%  { transform: scaleY(1.03) translateX(-16px); }
+      100% { transform: scaleY(1) translateX(0); filter: brightness(1); }
+    }
+
+    /* 4. VHS Tracking Bar Roll */
+    .view.glitch-vhs-track {
+      z-index: 3;
+      animation: glitchVhsTrackAnim 0.5s linear forwards;
+    }
+    @keyframes glitchVhsTrackAnim {
+      0%   { clip-path: inset(0 0 0 0); transform: translateX(0) skewX(0deg); filter: grayscale(0); }
+      25%  { clip-path: inset(0 0 65% 0); transform: translateX(-42px) skewX(14deg); filter: grayscale(0.8) contrast(2.2) brightness(1.5); }
+      50%  { clip-path: inset(35% 0 30% 0); transform: translateX(48px) skewX(-16deg); filter: grayscale(0.9) contrast(2.5); }
+      75%  { clip-path: inset(68% 0 0 0); transform: translateX(-28px) skewX(10deg); filter: grayscale(0.5) brightness(1.4); }
+      100% { clip-path: inset(0 0 0 0); transform: translateX(0) skewX(0deg); filter: none; }
+    }
+
+    /* 5. Analog CRT Beam Collapse */
+    .view.glitch-crt-collapse {
+      z-index: 3;
+      animation: glitchCrtCollapseAnim 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes glitchCrtCollapseAnim {
+      0%   { transform: scale(1, 1); filter: brightness(1); }
+      35%  { transform: scale(1.08, 0.018); filter: brightness(3.2) contrast(2); }
+      65%  { transform: scale(0.08, 0.012); filter: brightness(4); }
+      100% { transform: scale(0, 0); filter: brightness(0); }
+    }
+
+    /* 6. RGB Channel Bleed & Pulse */
+    .view.glitch-rgb-bleed {
+      z-index: 3;
+      animation: glitchRgbBleedAnim 0.5s steps(3, end) forwards;
+    }
+    @keyframes glitchRgbBleedAnim {
+      0%   { transform: translate(0, 0) scale(1); filter: saturate(1) hue-rotate(0deg); }
+      25%  { transform: translate(16px, -8px) scale(1.02); filter: saturate(4.5) hue-rotate(110deg) contrast(1.6); }
+      50%  { transform: translate(-20px, 10px) scale(0.99); filter: saturate(5) hue-rotate(240deg) invert(0.25); }
+      75%  { transform: translate(12px, -4px) scale(1.01); filter: saturate(3) hue-rotate(60deg); }
+      100% { transform: translate(0, 0) scale(1); filter: none; }
+    }
+
+    /* 7. Interlace Comb & Phase Warp */
+    .view.glitch-interlace {
+      z-index: 3;
+      animation: glitchInterlaceAnim 0.5s steps(4, end) forwards;
+    }
+    @keyframes glitchInterlaceAnim {
+      0%   { transform: skewY(0deg) translateX(0); filter: contrast(1); }
+      20%  { transform: skewY(3.5deg) translateX(-24px); filter: contrast(1.8) brightness(1.3); }
+      40%  { transform: skewY(-4deg) translateX(28px); filter: invert(0.85) hue-rotate(180deg); }
+      60%  { transform: skewY(2.5deg) translateX(-18px); filter: contrast(2); }
+      80%  { transform: skewY(-1.5deg) translateX(10px); }
+      100% { transform: skewY(0deg) translateX(0); filter: none; }
+    }
+
+    /* 8. Vertical Hold Roll */
+    .view.glitch-roll {
+      z-index: 3;
+      animation: glitchRollAnim 0.5s ease-in-out forwards;
+    }
+    @keyframes glitchRollAnim {
+      0%   { transform: translateY(0%); filter: brightness(1); }
+      30%  { transform: translateY(-28%); filter: brightness(1.35) contrast(1.4); }
+      60%  { transform: translateY(36%); filter: hue-rotate(75deg) contrast(1.6); }
+      85%  { transform: translateY(-12%); }
+      100% { transform: translateY(0%); filter: none; }
+    }
+
+    /* 9. Static Burst & Micro-Shake */
+    .view.glitch-static-burst {
+      z-index: 3;
+      animation: glitchStaticBurstAnim 0.5s steps(2, end) forwards;
+    }
+    @keyframes glitchStaticBurstAnim {
+      0%   { transform: translate(0, 0); filter: brightness(1) grayscale(0); }
+      15%  { transform: translate(-14px, 12px); filter: brightness(2.6) grayscale(1) contrast(3); }
+      30%  { transform: translate(18px, -14px); filter: invert(1) grayscale(1) contrast(2.5); }
+      50%  { transform: translate(-16px, -8px); filter: brightness(2.2) grayscale(0.9) contrast(2.8); }
+      75%  { transform: translate(10px, 9px); filter: brightness(1.5) grayscale(0.6); }
+      100% { transform: translate(0, 0); filter: none; }
+    }
+
+    /* 10. Anamorphic Pixel Crush */
+    .view.glitch-pixel-crush {
+      z-index: 3;
+      animation: glitchPixelCrushAnim 0.5s steps(3, end) forwards;
+    }
+    @keyframes glitchPixelCrushAnim {
+      0%   { transform: scaleX(1) scaleY(1); filter: contrast(1) saturate(1); }
+      25%  { transform: scaleX(1.22) scaleY(0.84); filter: contrast(2.6) saturate(3) hue-rotate(-65deg); }
+      55%  { transform: scaleX(0.78) scaleY(1.18); filter: contrast(3) saturate(0.2) invert(0.2); }
+      80%  { transform: scaleX(1.08) scaleY(0.95); filter: contrast(1.8); }
+      100% { transform: scaleX(1) scaleY(1); filter: none; }
+    }
+
+    /* Floating Auto-Cycle & Test Preview HUD Pill */
+    #cycle-hud {
+      position: fixed;
+      bottom: 22px;
+      right: 26px;
+      z-index: 950;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 10px 18px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
-    #kiosk-hud.hud-hidden {
-      opacity: 0;
-      transform: translate(-50%, 24px);
-      pointer-events: none;
+
+    #cycle-hud.hud-hidden {
+      opacity: 0.14;
+      transform: translateY(6px);
     }
 
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.86); }
-    }
-    .pulse-dot {
-      animation: pulseGlow 1.8s ease-in-out infinite;
+    #cycle-hud:hover,
+    #cycle-hud:focus-within,
+    #cycle-hud.preview-locked {
+      opacity: 1 !important;
+      transform: translateY(0) !important;
     }
 
-    @keyframes spinSlow {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    .hud-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.04em;
     }
-    .spin-icon {
-      display: inline-block;
-      animation: spinSlow 0.9s linear infinite;
+
+    .hud-effect-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+    }
+
+    .hud-timer {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      padding-right: 4px;
+    }
+
+    .hud-select {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .hud-btn {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hud-btn:hover,
+    .hud-btn:focus {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.25);
+      outline: none;
+    }
+
+    .hud-btn.active-toggle {
+      border-color: var(--ok);
+      background: rgba(52, 211, 153, 0.2);
+      color: #d1fae5;
+    }
+
+    /* Config Modal */
+    #config-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    #config-modal.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--panel-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 1040px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 22px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .modal-body {
+      padding: 24px 28px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .cfg-section {
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cfg-section-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cfg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .btn {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #e0f2fe;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: rgba(56, 189, 248, 0.32);
+      border-color: var(--accent);
+    }
+
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.85);
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.16);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    /* Verification Banner & Pills */
+    #verify-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    #verify-banner.show {
+      display: flex;
+    }
+
+    #verify-banner.ok {
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
+    }
+
+    #verify-banner.err {
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+    }
+
+    #verify-banner.warn {
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+
+    .status-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .status-pill.ok {
+      color: var(--ok);
+      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(52, 211, 153, 0.1);
+    }
+
+    .status-pill.err {
+      color: var(--err);
+      border-color: rgba(248, 113, 113, 0.45);
+      background: rgba(248, 113, 113, 0.1);
+    }
+
+    .status-pill.checking {
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    /* Project Rows in Config */
+    .project-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .project-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1.2fr 96px 110px auto;
+      gap: 10px;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .row-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow: hidden;
+    }
+
+    .row-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-slug {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .modal-footer {
+      padding: 16px 28px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
   </style>
 </head>
-<body class="flex flex-col justify-between p-6 lg:p-8">
+<body>
+  <!-- Main TV Launcher Screen -->
+  <div id="launcher-shell">
+    <header class="top-bar">
+      <div class="brand-block">
+        <div class="brand-kicker"><span class="live-dot"></span>THE-MERG.GITHUB.IO // DISPLAY SYSTEM</div>
+        <div class="brand-title">Project Menu</div>
+      </div>
 
-  <!-- ==================== TOP HEADER BAR ==================== -->
-  <header class="glass-panel rounded-2xl px-7 py-4 flex items-center justify-between gap-6 shrink-0">
-    <!-- Left: Brand & Cycle Status -->
-    <div class="flex items-center gap-4 min-w-[340px]">
-      <div class="w-12 h-12 rounded-xl bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-400 shadow-inner">
-        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="2" y="3" width="20" height="14" rx="2.5" />
-          <path d="M8 21h8M12 17v4" stroke-linecap="round" />
-          <path d="M7 10l3 3 7-7" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </div>
-      <div>
-        <div class="flex items-center gap-2.5">
-          <h1 class="text-xl font-extrabold tracking-wider uppercase text-slate-50">Project Launcher</h1>
-          <span class="text-xs font-mono-code px-2 py-0.5 rounded-md bg-slate-800/90 border border-slate-700 text-slate-400">THE-MERG</span>
-        </div>
-        <div class="mt-1.5 flex items-center gap-2.5">
-          <span id="header-cycle-pill" class="inline-flex items-center gap-2 text-xs font-mono-code font-semibold px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300">
-            <span id="header-cycle-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-            <span id="header-cycle-text">MANUAL LAUNCH MODE</span>
-          </span>
-          <span id="idle-countdown-badge" class="hidden text-xs font-mono-code font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300">
-            AUTO-START IN <span id="idle-seconds-left">30</span>s
-          </span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Center: Live Clock, Date & Julian/Week -->
-    <div class="text-center flex-1">
-      <div id="live-clock" class="font-mono-code text-4xl lg:text-5xl font-bold tracking-tight text-white leading-none">
-        12:00:00 <span class="text-2xl text-sky-400 font-semibold">AM</span>
-      </div>
-      <div class="mt-1.5 flex items-center justify-center gap-3 text-sm lg:text-base text-slate-300 font-medium">
-        <span id="live-date">Monday, December 14, 2026</span>
-        <span class="text-slate-600">•</span>
-        <span id="live-meta" class="font-mono-code text-xs lg:text-sm text-slate-400">WK 51 • JULIAN 348</span>
-      </div>
-    </div>
-
-    <!-- Right: Live Weather + Quick Controls -->
-    <div class="flex items-center justify-end gap-4 min-w-[380px]">
-      <!-- Weather Pill -->
-      <div class="flex items-center gap-3.5 px-4 py-2 rounded-xl bg-slate-900/65 border border-slate-700/60">
-        <div id="weather-icon" class="text-3xl leading-none">⛅</div>
-        <div>
-          <div class="flex items-baseline gap-2">
-            <span id="weather-temp" class="text-2xl font-bold text-white font-mono-code">--°</span>
-            <span id="weather-cond" class="text-xs font-semibold uppercase tracking-wide text-sky-300">Loading...</span>
-          </div>
-          <div class="text-xs text-slate-400 font-mono-code flex items-center gap-2">
-            <span>Buckhall, VA</span>
-            <span>•</span>
-            <span id="weather-hl">H:--° L:--°</span>
+      <div class="telemetry-group">
+        <div class="weather-box" id="weather-box">
+          <div class="weather-icon" id="weather-icon">⛅</div>
+          <div class="weather-details">
+            <div class="weather-temp" id="weather-temp">--°F</div>
+            <div class="weather-desc" id="weather-desc">Buckhall, VA • Loading...</div>
           </div>
         </div>
+
+        <div class="clock-box">
+          <div class="clock-time" id="clock-time">00:00:00</div>
+          <div class="clock-date" id="clock-date">Loading date...</div>
+        </div>
+
+        <div class="header-actions">
+          <button class="top-btn" id="btn-test-transitions" title="Test Transitions Between Two Projects">⚡ Test Transitions</button>
+          <button class="top-btn" id="btn-start-cycle" title="Start Auto-Cycle Rotation">▶ Auto-Cycle</button>
+          <button class="top-btn" id="btn-open-config" title="Configure Projects & Auto-Cycle (C)">⚙ Config</button>
+        </div>
       </div>
+    </header>
 
-      <!-- Action Buttons -->
-      <button id="btn-start-cycle" type="button" title="Start Auto-Cycle Kiosk"
-        class="h-12 px-4 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-200 font-semibold text-sm flex items-center gap-2 transition cursor-pointer">
-        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        <span>Auto-Cycle</span>
-      </button>
+    <main id="project-grid" aria-label="Projects"></main>
 
-      <button id="btn-open-config" type="button" title="Configure Projects & Auto-Cycle (Shortcut: C)"
-        class="h-12 px-4 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 border border-slate-600/60 text-slate-100 font-semibold text-sm flex items-center gap-2 transition cursor-pointer">
-        <svg class="w-5 h-5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-        </svg>
-        <span>Config</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- ==================== MAIN PROJECT SELECTION GRID ==================== -->
-  <main class="flex-1 flex flex-col justify-center py-6 overflow-hidden">
-    <div id="project-grid" class="grid gap-6 w-full max-w-[1760px] mx-auto px-2 overflow-y-auto max-h-full py-2">
-      <!-- Project cards dynamically rendered here -->
-    </div>
-  </main>
-
-  <!-- ==================== BOTTOM REMOTE HINTS & FOOTER ==================== -->
-  <footer class="glass-panel rounded-2xl px-6 py-3 flex items-center justify-between text-xs text-slate-400 shrink-0">
-    <div class="flex items-center gap-6">
-      <span class="flex items-center gap-2">
-        <kbd class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200 font-mono-code">◀ ▲ ▼ ▶</kbd>
-        <span>D-Pad Navigate</span>
-      </span>
-      <span class="flex items-center gap-2">
-        <kbd class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200 font-mono-code">ENTER</kbd>
-        <span>Launch App</span>
-      </span>
-      <span class="flex items-center gap-2">
-        <kbd class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200 font-mono-code">C</kbd>
-        <span>Configure Projects &amp; Timers</span>
-      </span>
-    </div>
-    <div class="flex items-center gap-4 font-mono-code">
-      <span id="wake-lock-status" class="text-slate-500">WAKE-LOCK: READY</span>
-      <span class="text-slate-600">|</span>
-      <span id="cycle-summary-footer" class="text-sky-300/90">CYCLE: 30m UNIFORM</span>
-    </div>
-  </footer>
-
-  <!-- ==================== FULLSCREEN AUTO-CYCLE KIOSK OVERLAY ==================== -->
-  <div id="kiosk-overlay" class="fixed inset-0 z-50 bg-black hidden flex-col">
-    <iframe id="kiosk-frame" src="about:blank" class="w-full h-full border-0" allow="autoplay; fullscreen"></iframe>
-
-    <!-- Floating Auto-Hiding Control Pill -->
-    <div id="kiosk-hud" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 glass-panel rounded-full px-5 py-2.5 flex items-center gap-4 shadow-2xl border border-slate-600/70">
-      <div class="flex items-center gap-2.5 pr-3 border-r border-slate-700">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span>
-        <span class="text-xs font-mono-code uppercase tracking-wider text-slate-400">Auto-Cycle</span>
-        <span id="kiosk-current-title" class="text-sm font-bold text-white">Command Dashboard</span>
+    <footer class="bottom-bar">
+      <div class="kbd-hints">
+        <span><kbd>▲▼◀▶</kbd> Navigate</span>
+        <span><kbd>Enter</kbd> Launch</span>
+        <span><kbd>C</kbd> Config</span>
       </div>
+      <div id="idle-status">Ready</div>
+    </footer>
+  </div>
 
-      <div class="font-mono-code text-base font-bold text-sky-400 px-2" id="kiosk-timer-display">30:00</div>
+  <!-- Fullscreen Auto-Cycle & Transition Test Player (Dual-View Crossfade & 10 CRT Glitches) -->
+  <div id="cycle-overlay">
+    <div id="cycle-stage">
+      <iframe id="cycle-frame-a" class="view active" allow="autoplay; fullscreen"></iframe>
+      <iframe id="cycle-frame-b" class="view" allow="autoplay; fullscreen"></iframe>
+    </div>
 
-      <div class="flex items-center gap-2 pl-2 border-l border-slate-700">
-        <button id="kiosk-btn-pause" type="button" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-600 transition cursor-pointer">
-          Pause
-        </button>
-        <button id="kiosk-btn-next" type="button" class="px-3 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/35 text-xs font-semibold text-sky-200 border border-sky-400/40 transition cursor-pointer">
-          Next ⏭
-        </button>
-        <button id="kiosk-btn-exit" type="button" class="px-3 py-1.5 rounded-full bg-rose-500/20 hover:bg-rose-500/35 text-xs font-semibold text-rose-200 border border-rose-400/40 transition cursor-pointer">
-          ✕ Menu
-        </button>
-      </div>
+    <div id="cycle-hud">
+      <span class="hud-label" id="hud-project-name">AUTO-CYCLE</span>
+      <span class="hud-effect-badge" id="hud-last-effect" style="display:none;">READY</span>
+      <span class="hud-timer" id="hud-timer">30:00</span>
+
+      <!-- Preview-Only Controls -->
+      <select class="hud-select" id="hud-effect-select" style="display:none;" title="Select Transition Effect">
+        <option value="random-mix">Random (80% Fade / 20% Glitch)</option>
+        <option value="random-glitch">Random Glitch Only (10 Types)</option>
+        <option value="fade-out">Fade Out (Standard)</option>
+        <option value="glitch-shift">1. Glitch: Chromatic Shift</option>
+        <option value="glitch-split">2. Glitch: Slice Split</option>
+        <option value="glitch-tear">3. Glitch: Sync Tear</option>
+        <option value="glitch-vhs-track">4. Glitch: VHS Tracking</option>
+        <option value="glitch-crt-collapse">5. Glitch: CRT Beam Collapse</option>
+        <option value="glitch-rgb-bleed">6. Glitch: RGB Bleed</option>
+        <option value="glitch-interlace">7. Glitch: Interlace Comb</option>
+        <option value="glitch-roll">8. Glitch: Vertical Hold Roll</option>
+        <option value="glitch-static-burst">9. Glitch: Static Burst</option>
+        <option value="glitch-pixel-crush">10. Glitch: Pixel Crush</option>
+      </select>
+      <button class="hud-btn" id="hud-auto-preview-btn" style="display:none;">Auto-Swap: OFF</button>
+
+      <!-- Shared Controls -->
+      <button class="hud-btn" id="hud-pause-btn">Pause</button>
+      <button class="hud-btn" id="hud-next-btn">Next ⏭</button>
+      <button class="hud-btn" id="hud-exit-btn">✕ Menu</button>
     </div>
   </div>
 
-  <!-- ==================== CONFIGURATION MODAL ==================== -->
-  <div id="config-modal" class="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-6">
-    <div class="glass-panel rounded-3xl w-full max-w-6xl max-h-[92vh] flex flex-col border border-slate-600/60 shadow-2xl overflow-hidden">
-      <!-- Modal Header -->
-      <div class="px-7 py-5 border-b border-slate-700/70 flex items-center justify-between shrink-0">
-        <div>
-          <h2 class="text-xl font-bold text-white flex items-center gap-2.5">
-            <span class="text-sky-400">⚙</span> TV Launcher &amp; Auto-Cycle Configuration
-          </h2>
-          <p class="text-xs text-slate-400 mt-0.5">
-            Manage GitHub Pages projects (<span class="font-mono-code text-slate-300">the-merg.github.io/&lt;project&gt;/index.html</span>) and kiosk rotation timers.
-          </p>
-        </div>
-        <button id="btn-close-config" type="button" class="w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-lg font-bold border border-slate-600/60 cursor-pointer">
-          ✕
-        </button>
+  <!-- Configuration Modal -->
+  <div id="config-modal" role="dialog" aria-modal="true" aria-labelledby="cfg-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="cfg-modal-title">Project Menu Configuration</h2>
+        <button class="btn btn-secondary btn-sm" id="btn-close-config">✕ Close</button>
       </div>
 
-      <!-- Modal Body -->
-      <div class="p-7 overflow-y-auto space-y-6 flex-1">
-        <!-- Section 1: Auto-Cycle & Kiosk Settings -->
-        <section class="bg-slate-900/60 border border-slate-700/60 rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h3 class="text-sm font-bold uppercase tracking-wider text-sky-400">Auto-Cycle Kiosk Mode</h3>
-              <p class="text-xs text-slate-400 mt-0.5">Automatically rotate between projects in fullscreen mode without manual input.</p>
-            </div>
-            <label class="inline-flex items-center gap-3 cursor-pointer bg-slate-800/90 px-4 py-2 rounded-xl border border-slate-600/60">
-              <input id="cfg-cycle-enabled" type="checkbox" class="w-5 h-5 accent-sky-400 rounded cursor-pointer" />
-              <span class="text-sm font-semibold text-white">Enable Auto-Cycle</span>
-            </label>
+      <div class="modal-body">
+        <!-- Add New Project -->
+        <section class="cfg-section">
+          <div class="cfg-section-title">
+            <span>Add Project</span>
+            <span style="font-size:0.75rem;color:var(--text-dim);font-weight:500;text-transform:none;">
+              Resolves https://the-merg.github.io/&lt;project&gt;/index.html
+            </span>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-            <!-- Duration Mode -->
-            <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5">
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Timing Mode</label>
-              <select id="cfg-timing-mode" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400">
-                <option value="uniform">Uniform Time (All Projects)</option>
-                <option value="custom">Custom Time Per Project (0 = Skip)</option>
+          <div class="cfg-grid">
+            <div class="field">
+              <label for="new-slug">Project Name / Repo Slug *</label>
+              <input type="text" id="new-slug" placeholder="e.g. prevue-channel" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="new-title">Display Title (Optional)</label>
+              <input type="text" id="new-title" placeholder="Auto-formatted from slug" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="new-subtitle">Subtitle (Optional)</label>
+              <input type="text" id="new-subtitle" placeholder="GitHub Pages App" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="new-accent">Accent Color</label>
+              <select id="new-accent">
+                <option value="#38bdf8">Cyan (#38bdf8)</option>
+                <option value="#f59e0b">Amber (#f59e0b)</option>
+                <option value="#34d399">Emerald (#34d399)</option>
+                <option value="#a78bfa">Violet (#a78bfa)</option>
+                <option value="#fb7185">Coral (#fb7185)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button class="btn btn-secondary" id="btn-verify-new" type="button">🔍 Verify index.html</button>
+            <button class="btn" id="btn-add-project" type="button">+ Add Project</button>
+            <button class="btn btn-danger" id="btn-add-anyway" type="button" style="display:none;">Add Anyway</button>
+          </div>
+
+          <div id="verify-banner">
+            <span id="verify-msg"></span>
+          </div>
+        </section>
+
+        <!-- Configured Projects List -->
+        <section class="cfg-section">
+          <div class="cfg-section-title">
+            <span>Configured Projects</span>
+            <button class="btn btn-secondary btn-sm" id="btn-check-all" type="button">🔍 Check All index.html</button>
+          </div>
+          <div class="project-list" id="cfg-project-list"></div>
+        </section>
+
+        <!-- Auto-Cycle & Idle Settings -->
+        <section class="cfg-section">
+          <div class="cfg-section-title">
+            <span>Auto-Cycle &amp; Kiosk Timing</span>
+            <button class="btn btn-secondary btn-sm" id="btn-cfg-test-transitions" type="button">⚡ Test Transitions</button>
+          </div>
+
+          <div class="cfg-grid">
+            <div class="field">
+              <label class="toggle-row">
+                <input type="checkbox" id="cfg-autocycle-enabled" />
+                <span>Enable Auto-Cycle Mode</span>
+              </label>
+            </div>
+
+            <div class="field">
+              <label for="cfg-timing-mode">Duration Mode</label>
+              <select id="cfg-timing-mode">
+                <option value="uniform">Uniform Global Time</option>
+                <option value="custom">Custom Minutes Per Project (0 = Skip)</option>
               </select>
             </div>
 
-            <!-- Uniform Default Minutes -->
-            <div id="uniform-minutes-wrap" class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5">
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Default Duration (Minutes)</label>
-              <input id="cfg-uniform-minutes" type="number" min="1" max="1440" value="30"
-                class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white font-mono-code focus:outline-none focus:border-sky-400" />
+            <div class="field" id="global-mins-wrap">
+              <label for="cfg-global-mins">Global Minutes Per Project</label>
+              <input type="number" id="cfg-global-mins" min="1" max="1440" value="30" />
             </div>
 
-            <!-- Idle Auto-Start Seconds -->
-            <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5">
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Idle Auto-Start on Menu (Sec)</label>
-              <input id="cfg-idle-seconds" type="number" min="0" max="3600" value="0" placeholder="0 = Manual Start Only"
-                class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white font-mono-code focus:outline-none focus:border-sky-400" />
-              <p class="text-[11px] text-slate-500 mt-1">0 = Off. If &gt; 0 &amp; Auto-Cycle is enabled, starts after idle timeout.</p>
+            <div class="field">
+              <label for="cfg-idle-mins">Idle Auto-Start (Mins, 0 = Off)</label>
+              <input type="number" id="cfg-idle-mins" min="0" max="240" value="0" />
             </div>
-          </div>
-
-          <!-- Visual CRT Toggle -->
-          <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
-            <span class="text-xs text-slate-400">Optional subtle CRT scanlines &amp; vignette overlay on launcher menu</span>
-            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-200">
-              <input id="cfg-crt-mode" type="checkbox" class="w-4 h-4 accent-sky-400 rounded cursor-pointer" />
-              <span>CRT Scanline Overlay</span>
-            </label>
           </div>
         </section>
 
-        <!-- Section 2: Add New Project with Live Existence & index.html Check -->
-        <section class="bg-slate-900/60 border border-slate-700/60 rounded-2xl p-5 space-y-3.5">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-400">+ Add Project to Menu</h3>
-            <span class="text-[11px] font-mono-code text-slate-400">Auto-verifies project &amp; <span class="text-slate-200">index.html</span> presence</span>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-            <div class="md:col-span-3">
-              <label class="block text-xs font-semibold text-slate-400 mb-1">Project Slug / Repo Name *</label>
-              <input id="new-proj-slug" type="text" placeholder="e.g. prevue-max"
-                class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white font-mono-code focus:outline-none focus:border-sky-400" />
-            </div>
-            <div class="md:col-span-3">
-              <label class="block text-xs font-semibold text-slate-400 mb-1">Display Title (Optional)</label>
-              <input id="new-proj-title" type="text" placeholder="e.g. Prevue Channel"
-                class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
-            </div>
-            <div class="md:col-span-2">
-              <label class="block text-xs font-semibold text-slate-400 mb-1">Subtitle / Note</label>
-              <input id="new-proj-subtitle" type="text" placeholder="e.g. 1992 TV Guide"
-                class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
-            </div>
-            <div class="md:col-span-1">
-              <label class="block text-xs font-semibold text-slate-400 mb-1">Mins</label>
-              <input id="new-proj-mins" type="number" min="0" max="1440" value="30" title="Custom cycle minutes (0 = Skip)"
-                class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-2 text-sm text-white font-mono-code focus:outline-none focus:border-sky-400" />
-            </div>
-            <div class="md:col-span-3 flex gap-2">
-              <input id="new-proj-color" type="color" value="#38bdf8" title="Card Accent Color"
-                class="w-10 h-9 bg-slate-800 border border-slate-600 rounded-lg p-1 cursor-pointer shrink-0" />
-              <button id="btn-verify-new-project" type="button" title="Verify project and index.html exist"
-                class="px-3 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-400/45 text-sky-300 font-semibold text-xs transition cursor-pointer shrink-0">
-                Verify
-              </button>
-              <button id="btn-add-project" type="button"
-                class="flex-1 h-9 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition cursor-pointer">
-                Add
-              </button>
+        <!-- Backup / Restore JSON -->
+        <section class="cfg-section">
+          <div class="cfg-section-title">
+            <span>Backup &amp; Restore Config JSON</span>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-secondary btn-sm" id="btn-copy-json" type="button">Copy JSON</button>
+              <button class="btn btn-secondary btn-sm" id="btn-import-json" type="button">Restore JSON</button>
             </div>
           </div>
-
-          <!-- Inline Live Verification Status Bar for New Project -->
-          <div id="new-proj-verify-bar" class="hidden rounded-xl px-3.5 py-2.5 border text-xs flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span id="new-proj-verify-icon" class="font-bold shrink-0">⏳</span>
-              <span id="new-proj-verify-msg" class="font-mono-code truncate">Checking project...</span>
-            </div>
-            <div id="new-proj-force-wrap" class="hidden items-center gap-2 shrink-0">
-              <span class="text-[11px] text-rose-200/80">Add despite missing check?</span>
-              <button id="btn-force-add-project" type="button"
-                class="px-3 py-1 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/50 text-rose-100 font-bold text-xs cursor-pointer">
-                Add Anyway
-              </button>
-            </div>
-          </div>
-
-          <p class="text-[11px] text-slate-500">
-            Entering a repo slug like <span class="font-mono-code text-slate-300">lcp-house</span> resolves to <span class="font-mono-code text-slate-300">https://the-merg.github.io/lcp-house/</span> and checks that <span class="font-mono-code text-slate-300">index.html</span> is live (or paste a full <span class="font-mono-code text-slate-300">https://...</span> URL directly).
-          </p>
+          <textarea id="cfg-json-box" rows="3" placeholder="Config JSON appears here for backup/restore..."></textarea>
         </section>
-
-        <!-- Section 3: Configured Projects List -->
-        <section class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Configured Projects (<span id="cfg-project-count">2</span>)</h3>
-              <button id="btn-check-all-projects" type="button"
-                class="px-3 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 font-mono-code text-xs font-semibold transition cursor-pointer">
-                🔍 Check All index.html
-              </button>
-            </div>
-            <span class="text-xs text-slate-400">Set Custom Minutes to <strong class="text-amber-300">0</strong> to skip a project during Auto-Cycle</span>
-          </div>
-          <div id="cfg-project-list" class="space-y-2.5">
-            <!-- Editable rows rendered here -->
-          </div>
-        </section>
-
-        <!-- Section 4: Backup & Restore JSON -->
-        <section class="bg-slate-900/60 border border-slate-700/60 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="text-xs text-slate-400">
-            <strong class="text-slate-200">Portable Config Backup:</strong> Export or restore your project list and timers as JSON.
-          </div>
-          <div class="flex items-center gap-2.5">
-            <button id="btn-export-json" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-200 cursor-pointer">
-              📋 Copy JSON
-            </button>
-            <button id="btn-import-json" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-200 cursor-pointer">
-              📥 Import JSON
-            </button>
-            <button id="btn-reset-defaults" type="button" class="px-3.5 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-xs font-semibold text-rose-200 cursor-pointer">
-              ↺ Reset Defaults
-            </button>
-          </div>
-        </section>
-
-        <!-- Inline Import Box (Hidden by default) -->
-        <div id="import-json-box" class="hidden bg-slate-950/90 border border-sky-500/40 rounded-2xl p-4 space-y-3">
-          <label class="block text-xs font-semibold text-sky-300">Paste Configuration JSON below:</label>
-          <textarea id="import-json-textarea" rows="4" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs font-mono-code text-slate-200 focus:outline-none focus:border-sky-400" placeholder='{"projects":[...]}'></textarea>
-          <div class="flex justify-end gap-2">
-            <button id="btn-cancel-import" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300 cursor-pointer">Cancel</button>
-            <button id="btn-apply-import" type="button" class="px-4 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold text-xs cursor-pointer">Apply Config</button>
-          </div>
-        </div>
       </div>
 
-      <!-- Modal Footer -->
-      <div class="px-7 py-4 border-t border-slate-700/70 bg-slate-900/70 flex items-center justify-between shrink-0">
-        <span id="config-toast" class="text-xs font-mono-code text-emerald-400 opacity-0 transition-opacity">Saved!</span>
-        <div class="flex items-center gap-3">
-          <button id="btn-save-and-cycle" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-semibold text-sm cursor-pointer">
-            Save &amp; Start Auto-Cycle
-          </button>
-          <button id="btn-save-config" type="button" class="px-6 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm shadow-lg shadow-sky-500/25 cursor-pointer">
-            Save Changes
-          </button>
+      <div class="modal-footer">
+        <button class="btn btn-danger btn-sm" id="btn-reset-defaults" type="button">Reset Defaults</button>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-secondary" id="btn-cancel-config" type="button">Cancel</button>
+          <button class="btn" id="btn-save-config" type="button">Save Changes</button>
         </div>
       </div>
     </div>
-  </div>
-
-  <!-- Toast Notification Banner -->
-  <div id="global-toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-[100] px-5 py-2.5 rounded-full bg-slate-900/95 border border-sky-400/50 text-sm font-semibold text-sky-200 shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200">
-    Notification
   </div>
 
   <script>
     (function () {
-      'use strict';
+      const GITHUB_USER = 'the-merg';
+      const BASE_HOST = `https://${GITHUB_USER}.github.io`;
+      const STORAGE_KEY = 'project_menu_config_v2';
 
-      const STORAGE_KEY = 'the_merg_project_menu_v1';
-      const GITHUB_OWNER = 'the-merg';
-      const GITHUB_BASE = `https://${GITHUB_OWNER}.github.io/`;
+      const GLITCH_CLASSES = [
+        'glitch-shift',
+        'glitch-split',
+        'glitch-tear',
+        'glitch-vhs-track',
+        'glitch-crt-collapse',
+        'glitch-rgb-bleed',
+        'glitch-interlace',
+        'glitch-roll',
+        'glitch-static-burst',
+        'glitch-pixel-crush'
+      ];
 
       const DEFAULT_CONFIG = {
-        cycleEnabled: false,
-        timingMode: 'uniform', // 'uniform' | 'custom'
-        uniformMinutes: 30,
-        idleAutoStartSeconds: 0,
-        crtMode: false,
+        autoCycleEnabled: false,
+        timingMode: 'uniform',
+        globalMinutes: 30,
+        idleAutoStartMinutes: 0,
         projects: [
           {
-            id: 'proj_command_dashboard',
             slug: 'command-dashboard',
             title: 'Command Dashboard',
-            subtitle: 'Personal Schedule, Tasks, On-Call & Local Weather',
-            url: 'https://the-merg.github.io/command-dashboard/',
+            subtitle: 'Personal Schedule, On-Call & Tactical Weather',
             accent: '#38bdf8',
-            icon: 'dashboard',
-            minutes: 30
+            icon: '⌘',
+            customMinutes: 30
           },
           {
-            id: 'proj_wopr_norad',
             slug: 'wopr-norad',
-            title: 'WOPR // NORAD',
-            subtitle: 'Tactical Defense & Global Simulation Console',
-            url: 'https://the-merg.github.io/wopr-norad/',
+            title: 'WOPR NORAD',
+            subtitle: 'Strategic Defense Command & Global Simulation',
             accent: '#f59e0b',
-            icon: 'radar',
-            minutes: 30
+            icon: '☢',
+            customMinutes: 30
           }
         ]
       };
 
       let config = loadConfig();
-      let focusedIndex = 0;
+      let verifyCache = {};
+      let lastVerifiedSlug = '';
+      let lastVerifiedOk = false;
 
-      // Verification Cache: Map<normalizedUrl, { status: 'checking'|'verified'|'missing'|'sandbox', message: string, indexUrl: string, timestamp: number }>
-      const verificationCache = new Map();
-      let newSlugDebounceTimer = null;
-      let newSlugLatestToken = 0;
-
-      // Kiosk Auto-Cycle Runtime State
-      let kioskActive = false;
-      let kioskPaused = false;
-      let kioskQueue = [];
-      let kioskQueueIdx = 0;
-      let kioskRemainingSeconds = 0;
-      let kioskIntervalId = null;
+      // Auto-Cycle & Preview state
+      let cycleRunning = false;
+      let cyclePaused = false;
+      let previewMode = false;
+      let previewAutoLoop = false;
+      let previewPair = [];
+      let previewIndex = 0;
+      let cycleQueue = [];
+      let cycleQueueIndex = 0;
+      let cycleRemainingSec = 0;
+      let cycleIntervalId = null;
       let hudHideTimeout = null;
+      let activeFrameId = 'cycle-frame-a';
+      let isTransitioning = false;
 
-      // Idle Auto-Start State
-      let idleSecondsRemaining = 0;
-      let idleTimerId = null;
+      // Idle timer state
+      let lastInteractionTime = Date.now();
 
-      /* -------------------- CONFIG PERSISTENCE -------------------- */
       function loadConfig() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return structuredClone(DEFAULT_CONFIG);
           const parsed = JSON.parse(raw);
           return {
-            cycleEnabled: Boolean(parsed.cycleEnabled),
-            timingMode: parsed.timingMode === 'custom' ? 'custom' : 'uniform',
-            uniformMinutes: Math.max(1, parseInt(parsed.uniformMinutes, 10) || 30),
-            idleAutoStartSeconds: Math.max(0, parseInt(parsed.idleAutoStartSeconds, 10) || 0),
-            crtMode: Boolean(parsed.crtMode),
-            projects: Array.isArray(parsed.projects) && parsed.projects.length > 0
-              ? parsed.projects.map(normalizeProject)
+            ...structuredClone(DEFAULT_CONFIG),
+            ...parsed,
+            projects: Array.isArray(parsed.projects) && parsed.projects.length
+              ? parsed.projects
               : structuredClone(DEFAULT_CONFIG.projects)
           };
-        } catch (err) {
-          console.warn('Config load error, using defaults:', err);
+        } catch (e) {
           return structuredClone(DEFAULT_CONFIG);
         }
       }
 
       function saveConfig() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-        } catch (err) {
-          console.error('Failed to save config:', err);
-        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
       }
 
-      function normalizeProject(p, idx = 0) {
-        const cleanSlug = (p.slug || '').trim().replace(/^\/+|\/+$/g, '');
-        const resolvedUrl = resolveProjectUrl(cleanSlug, p.url);
-        const displayTitle = (p.title || '').trim() || formatSlugTitle(cleanSlug || 'Project');
-        return {
-          id: p.id || ('proj_' + Date.now() + '_' + idx),
-          slug: cleanSlug || displayTitle.toLowerCase().replace(/[^a-z0-9-]+/g, '-'),
-          title: displayTitle,
-          subtitle: (p.subtitle || '').trim() || 'Interactive TV Web Application',
-          url: resolvedUrl,
-          accent: /^#[0-9A-Fa-f]{6}$/.test(p.accent || '') ? p.accent : '#38bdf8',
-          icon: p.icon || guessIconFromSlug(cleanSlug),
-          minutes: Math.max(0, parseInt(p.minutes, 10) || 0)
-        };
-      }
-
-      function resolveProjectUrl(slug, explicitUrl) {
-        const rawUrl = (explicitUrl || '').trim();
-        if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
-        if (/^https?:\/\//i.test(slug)) return slug;
-        const clean = slug.replace(/^\/+|\/+$/g, '');
-        return `${GITHUB_BASE}${clean}/`;
-      }
-
-      function resolveIndexHtmlUrl(baseOrFullUrl) {
-        try {
-          const u = new URL(baseOrFullUrl);
-          if (u.pathname.endsWith('.html') || u.pathname.endsWith('.htm')) {
-            return u.toString();
-          }
-          if (!u.pathname.endsWith('/')) {
-            u.pathname += '/';
-          }
-          u.pathname += 'index.html';
-          return u.toString();
-        } catch (_) {
-          const trimmed = String(baseOrFullUrl || '').replace(/\/+$/, '');
-          return `${trimmed}/index.html`;
-        }
-      }
-
-      function extractRepoSlugFromUrl(urlStr) {
-        try {
-          const u = new URL(urlStr);
-          if (u.hostname.toLowerCase() === `${GITHUB_OWNER}.github.io`) {
-            const parts = u.pathname.split('/').filter(Boolean);
-            return parts[0] || '';
-          }
-        } catch (_) {}
-        return '';
-      }
-
-      function formatSlugTitle(slug) {
+      function formatTitleFromSlug(slug) {
         return slug
-          .replace(/^https?:\/\/[^/]+\//i, '')
-          .replace(/\/+$/, '')
+          .replace(/^\/+|\/+$/g, '')
           .split(/[-_]+/)
           .filter(Boolean)
           .map(w => w.charAt(0).toUpperCase() + w.slice(1))
           .join(' ');
       }
 
-      function guessIconFromSlug(slug) {
-        const s = (slug || '').toLowerCase();
-        if (s.includes('wopr') || s.includes('norad') || s.includes('radar')) return 'radar';
-        if (s.includes('command') || s.includes('dash') || s.includes('cal')) return 'dashboard';
-        if (s.includes('lcp') || s.includes('house') || s.includes('home')) return 'house';
-        if (s.includes('prevue') || s.includes('tv') || s.includes('max')) return 'tv';
-        if (s.includes('elite') || s.includes('space') || s.includes('star')) return 'rocket';
-        if (s.includes('reef') || s.includes('ocean') || s.includes('fish')) return 'waves';
-        if (s.includes('pirate') || s.includes('sea') || s.includes('ship')) return 'compass';
-        return 'app';
+      function resolveProjectUrl(slug) {
+        const clean = slug.trim();
+        if (/^https?:\/\//i.test(clean)) return clean;
+        const normalized = clean.replace(/^\/+|\/+$/g, '');
+        return `${BASE_HOST}/${normalized}/`;
       }
 
-      function getProjectIconSvg(type) {
-        switch (type) {
-          case 'dashboard':
-            return `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-              <rect x="3" y="4" width="18" height="17" rx="3" />
-              <path d="M3 9h18M8 2v4M16 2v4M8 13h3M14 13h2M8 17h5" stroke-linecap="round" />
-            </svg>`;
-          case 'radar':
-            return `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-              <circle cx="12" cy="12" r="9" />
-              <circle cx="12" cy="12" r="5" stroke-dasharray="2 2" />
-              <path d="M12 12l6.2-6.2M12 3v2M21 12h-2M12 19v2M3 12h2" stroke-linecap="round" />
-              <circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" />
-            </svg>`;
-          case 'house':
-            return `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linejoin="round" />
-            </svg>`;
-          case 'tv':
-            return `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-              <rect x="2" y="7" width="20" height="14" rx="2.5" />
-              <path d="M17 2l-5 5-5-5" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="18" cy="12" r="1" fill="currentColor" />
-              <circle cx="18" cy="16" r="1" fill="currentColor" />
-            </svg>`;
-          case 'rocket':
-            return `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-              <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
-              <path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
-            </svg>`;
-          case 'compass':
-            return `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-              <circle cx="12" cy="12" r="9" />
-              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" stroke-linejoin="round" />
-            </svg>`;
-          default:
-            return `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-              <polygon points="12 2 2 7 12 12 22 7 12 2" stroke-linejoin="round" />
-              <polyline points="2 17 12 22 22 17" stroke-linejoin="round" />
-              <polyline points="2 12 12 17 22 12" stroke-linejoin="round" />
-            </svg>`;
-        }
+      function resolveIndexCheckUrl(slug) {
+        const base = resolveProjectUrl(slug);
+        if (base.endsWith('.html')) return base;
+        return base.endsWith('/') ? `${base}index.html` : `${base}/index.html`;
       }
 
-      function hexToRgba(hex, alpha) {
-        const clean = hex.replace('#', '');
-        const num = parseInt(clean, 16);
-        const r = (num >> 16) & 255;
-        const g = (num >> 8) & 255;
-        const b = num & 255;
-        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-      }
-
-      /* -------------------- PROJECT & INDEX.HTML VERIFICATION ENGINE -------------------- */
-      /**
-       * Verifies that a project URL exists AND that an `index.html` file is served
-       * (and is not a GitHub Pages 404 page). Falls back gracefully in sandboxed frames
-       * or cross-origin environments via GitHub's public REST API when possible.
-       */
-      async function verifyProjectAndIndexHtml(rawSlugOrUrl, forceRefresh = false) {
-        const resolvedBase = resolveProjectUrl(rawSlugOrUrl, '');
-        const indexUrl = resolveIndexHtmlUrl(resolvedBase);
-
-        if (!forceRefresh && verificationCache.has(indexUrl)) {
-          const cached = verificationCache.get(indexUrl);
-          if (cached.status !== 'checking' && (Date.now() - cached.timestamp) < 60000) {
-            return cached;
-          }
+      /* -------------------------------------------------------
+         Verification: Check Project & index.html Existence
+      ------------------------------------------------------- */
+      async function verifyProjectAndIndexHtml(slug) {
+        const clean = slug.trim();
+        if (!clean) {
+          return { ok: false, message: 'Enter a project name or repo slug first.' };
         }
 
-        const checkingState = {
-          status: 'checking',
-          message: `Checking ${indexUrl}...`,
-          indexUrl,
-          baseUrl: resolvedBase,
-          timestamp: Date.now()
-        };
-        verificationCache.set(indexUrl, checkingState);
+        const indexUrl = resolveIndexCheckUrl(clean);
 
-        // 1. Direct HTTP check against <project>/index.html (works cleanly on github.io same-origin & CORS-enabled hosts)
         try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 6500);
-
-          const res = await fetch(indexUrl, {
-            method: 'GET',
-            cache: 'no-store',
-            redirect: 'follow',
-            signal: controller.signal
-          });
-          clearTimeout(timeoutId);
-
+          const res = await fetch(indexUrl, { method: 'GET', cache: 'no-store' });
+          if (res.ok) {
+            const text = await res.text();
+            const looksLikeHtml = /<html|<head|<body|<!doctype/i.test(text);
+            const isGh404 = /There isn't a GitHub Pages site here/i.test(text);
+            if (looksLikeHtml && !isGh404) {
+              return { ok: true, message: `Verified: ${indexUrl} exists.` };
+            }
+          }
           if (res.status === 404) {
-            const result = {
-              status: 'missing',
-              message: `404 Not Found — No project or index.html at ${indexUrl.replace(/^https?:\/\//, '')}`,
-              indexUrl,
-              baseUrl: resolvedBase,
-              timestamp: Date.now()
-            };
-            verificationCache.set(indexUrl, result);
-            return result;
+            return { ok: false, message: `Not found (404): No index.html at ${indexUrl}` };
           }
+        } catch (_) {}
 
-          if (!res.ok) {
-            const result = {
-              status: 'missing',
-              message: `HTTP ${res.status} — Project returned an error at ${indexUrl.replace(/^https?:\/\//, '')}`,
-              indexUrl,
-              baseUrl: resolvedBase,
-              timestamp: Date.now()
-            };
-            verificationCache.set(indexUrl, result);
-            return result;
-          }
-
-          const htmlText = await res.text();
-          const lower = htmlText.slice(0, 2500).toLowerCase();
-          const isGitHub404 =
-            lower.includes("there isn't a github pages site here") ||
-            lower.includes('site not found &middot; github pages') ||
-            lower.includes('<title>page not found &middot; github pages</title>');
-          const looksLikeHtml = lower.includes('<!doctype html') || lower.includes('<html');
-
-          if (isGitHub404 || !looksLikeHtml) {
-            const result = {
-              status: 'missing',
-              message: `Missing index.html — GitHub Pages returned a 404 or non-HTML page`,
-              indexUrl,
-              baseUrl: resolvedBase,
-              timestamp: Date.now()
-            };
-            verificationCache.set(indexUrl, result);
-            return result;
-          }
-
-          const result = {
-            status: 'verified',
-            message: `Verified — Project & index.html found (${indexUrl.replace(/^https?:\/\//, '')})`,
-            indexUrl,
-            baseUrl: resolvedBase,
-            timestamp: Date.now()
-          };
-          verificationCache.set(indexUrl, result);
-          return result;
-        } catch (directErr) {
-          // 2. Fallback for sandboxed preview iframes (blob:/about:srcdoc) or external cross-origin hosts:
-          // Check GitHub's public Repos & Contents API for the-merg/<repo>/contents/index.html
-          const repoSlug = extractRepoSlugFromUrl(resolvedBase);
-          if (repoSlug) {
-            try {
-              const apiController = new AbortController();
-              const apiTimeout = setTimeout(() => apiController.abort(), 6000);
-              const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${encodeURIComponent(repoSlug)}/contents/index.html`;
-              const apiRes = await fetch(apiUrl, {
-                headers: { 'Accept': 'application/vnd.github.v3+json' },
-                cache: 'no-store',
-                signal: apiController.signal
-              });
-              clearTimeout(apiTimeout);
-
-              if (apiRes.status === 200) {
-                const result = {
-                  status: 'verified',
-                  message: `Verified via GitHub — Repo "${repoSlug}" & index.html exist`,
-                  indexUrl,
-                  baseUrl: resolvedBase,
-                  timestamp: Date.now()
-                };
-                verificationCache.set(indexUrl, result);
-                return result;
-              }
-
-              if (apiRes.status === 404) {
-                // Check if the repo itself exists without an index.html, or if neither exists
-                const repoRes = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${encodeURIComponent(repoSlug)}`, {
-                  headers: { 'Accept': 'application/vnd.github.v3+json' },
-                  cache: 'no-store'
-                }).catch(() => null);
-
-                const msg = (repoRes && repoRes.status === 200)
-                  ? `Repo "${repoSlug}" exists, but no index.html file was found in root`
-                  : `Project "${repoSlug}" not found on GitHub (404)`;
-
-                const result = {
-                  status: 'missing',
-                  message: msg,
-                  indexUrl,
-                  baseUrl: resolvedBase,
-                  timestamp: Date.now()
-                };
-                verificationCache.set(indexUrl, result);
-                return result;
-              }
-            } catch (_) {
-              // Both direct and GitHub API checks blocked by offline/sandbox frame
+        const repoSlug = clean.replace(/^\/+|\/+$/g, '').split('/')[0];
+        if (!/^https?:\/\//i.test(clean) && repoSlug) {
+          try {
+            const apiRes = await fetch(
+              `https://api.github.com/repos/${GITHUB_USER}/${repoSlug}/contents/index.html`,
+              { cache: 'no-store' }
+            );
+            if (apiRes.ok) {
+              return { ok: true, message: `Verified via GitHub repo (${GITHUB_USER}/${repoSlug}/index.html).` };
             }
-          }
-
-          const isSandbox = window.location.protocol !== 'http:' && window.location.protocol !== 'https:';
-          const result = {
-            status: 'sandbox',
-            message: isSandbox
-              ? `Could not verify in preview sandbox — test on GitHub Pages (${indexUrl.replace(/^https?:\/\//, '')})`
-              : `Network/CORS blocked verification for ${indexUrl.replace(/^https?:\/\//, '')}`,
-            indexUrl,
-            baseUrl: resolvedBase,
-            timestamp: Date.now()
-          };
-          verificationCache.set(indexUrl, result);
-          return result;
-        }
-      }
-
-      /* -------------------- RENDER PROJECT GRID -------------------- */
-      function renderProjectGrid() {
-        const grid = document.getElementById('project-grid');
-        grid.innerHTML = '';
-
-        const count = config.projects.length;
-        if (count <= 2) {
-          grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-[1620px] mx-auto px-4 overflow-y-auto max-h-full py-3';
-        } else if (count <= 4) {
-          grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-[1680px] mx-auto px-4 overflow-y-auto max-h-full py-2';
-        } else {
-          grid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-[1760px] mx-auto px-4 overflow-y-auto max-h-full py-2';
-        }
-
-        if (focusedIndex >= count) focusedIndex = Math.max(0, count - 1);
-
-        config.projects.forEach((proj, idx) => {
-          const isCustom = config.timingMode === 'custom';
-          const effectiveMins = isCustom ? proj.minutes : config.uniformMinutes;
-          const isSkipped = isCustom && proj.minutes === 0;
-
-          const card = document.createElement('div');
-          card.className = `project-card p-7 lg:p-8 flex flex-col justify-between min-h-[245px] lg:min-h-[280px] ${idx === focusedIndex ? 'tv-focused' : ''} ${isSkipped ? 'is-skipped' : ''}`;
-          card.tabIndex = 0;
-          card.dataset.index = String(idx);
-          card.style.setProperty('--card-accent', proj.accent);
-          card.style.setProperty('--card-accent-soft', hexToRgba(proj.accent, 0.18));
-          card.style.setProperty('--card-accent-ring', hexToRgba(proj.accent, 0.38));
-          card.style.setProperty('--card-accent-glow', hexToRgba(proj.accent, 0.28));
-
-          const cycleBadgeHtml = isSkipped
-            ? `<span class="font-mono-code text-xs font-bold px-3 py-1 rounded-full bg-slate-800/95 border border-slate-600/80 text-slate-400">CYCLE: SKIP (0m)</span>`
-            : `<span class="font-mono-code text-xs font-bold px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 text-slate-200">⏱ ${effectiveMins}m</span>`;
-
-          card.innerHTML = `
-            <div class="flex items-start justify-between gap-4 relative z-10">
-              <div class="w-16 h-16 rounded-2xl flex items-center justify-center border shadow-lg shrink-0"
-                   style="background: ${hexToRgba(proj.accent, 0.14)}; border-color: ${hexToRgba(proj.accent, 0.42)}; color: ${proj.accent};">
-                ${getProjectIconSvg(proj.icon)}
-              </div>
-              <div class="flex items-center gap-2">
-                ${cycleBadgeHtml}
-              </div>
-            </div>
-
-            <div class="my-5 relative z-10">
-              <h2 class="text-2xl lg:text-3xl font-extrabold tracking-tight text-white">${escapeHtml(proj.title)}</h2>
-              <p class="text-sm lg:text-base text-slate-300 mt-1.5 line-clamp-2">${escapeHtml(proj.subtitle)}</p>
-            </div>
-
-            <div class="pt-4 border-t border-slate-700/50 flex items-center justify-between gap-3 relative z-10">
-              <span class="font-mono-code text-xs text-slate-400 truncate">${escapeHtml(proj.url.replace(/^https?:\/\//, ''))}</span>
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-xl transition"
-                    style="background: ${hexToRgba(proj.accent, 0.18)}; color: ${proj.accent}; border: 1px solid ${hexToRgba(proj.accent, 0.4)};">
-                <span>Launch</span>
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </span>
-            </div>
-          `;
-
-          card.addEventListener('click', () => {
-            setFocusedCard(idx);
-            launchProjectDirect(proj);
-          });
-
-          card.addEventListener('mouseenter', () => {
-            setFocusedCard(idx, false);
-          });
-
-          grid.appendChild(card);
-        });
-
-        updateHeaderStatusUI();
-      }
-
-      function setFocusedCard(index, scrollIntoView = true) {
-        const cards = document.querySelectorAll('.project-card');
-        if (!cards.length) return;
-        focusedIndex = ((index % cards.length) + cards.length) % cards.length;
-        cards.forEach((c, i) => {
-          c.classList.toggle('tv-focused', i === focusedIndex);
-        });
-        if (scrollIntoView && cards[focusedIndex]) {
-          cards[focusedIndex].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-      }
-
-      function launchProjectDirect(proj) {
-        stopIdleTimer();
-        showToast(`Launching ${proj.title}...`);
-        setTimeout(() => {
-          window.location.href = proj.url;
-        }, 140);
-      }
-
-      function updateHeaderStatusUI() {
-        document.body.classList.toggle('crt-mode', config.crtMode);
-
-        const pill = document.getElementById('header-cycle-pill');
-        const dot = document.getElementById('header-cycle-dot');
-        const text = document.getElementById('header-cycle-text');
-        const footerSummary = document.getElementById('cycle-summary-footer');
-
-        const activeProjects = getActiveCycleProjects();
-        const modeDesc = config.timingMode === 'custom'
-          ? `CUSTOM (${activeProjects.length} ACTIVE)`
-          : `${config.uniformMinutes}m UNIFORM`;
-
-        if (config.cycleEnabled) {
-          pill.className = 'inline-flex items-center gap-2 text-xs font-mono-code font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300';
-          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 pulse-dot';
-          text.textContent = `AUTO-CYCLE: ON • ${modeDesc}`;
-        } else {
-          pill.className = 'inline-flex items-center gap-2 text-xs font-mono-code font-semibold px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300';
-          dot.className = 'w-2 h-2 rounded-full bg-slate-400';
-          text.textContent = `MANUAL MODE • ${modeDesc}`;
-        }
-
-        footerSummary.textContent = `CYCLE: ${modeDesc}`;
-      }
-
-      /* -------------------- AUTO-CYCLE KIOSK ENGINE -------------------- */
-      function getActiveCycleProjects() {
-        if (config.timingMode === 'custom') {
-          return config.projects.filter(p => (parseInt(p.minutes, 10) || 0) > 0);
-        }
-        return config.projects.slice();
-      }
-
-      function startAutoCycle(startAtIndex = 0) {
-        const queue = getActiveCycleProjects();
-        if (!queue.length) {
-          showToast('All projects are set to 0 mins (Skipped). Adjust timers in Config.');
-          return;
-        }
-
-        stopIdleTimer();
-        kioskQueue = queue;
-        kioskQueueIdx = startAtIndex % kioskQueue.length;
-        kioskActive = true;
-        kioskPaused = false;
-
-        document.getElementById('kiosk-btn-pause').textContent = 'Pause';
-        document.getElementById('kiosk-overlay').classList.remove('hidden');
-        document.getElementById('kiosk-overlay').classList.add('flex');
-
-        loadKioskSlide(kioskQueueIdx);
-        revealKioskHud();
-
-        if (kioskIntervalId) clearInterval(kioskIntervalId);
-        kioskIntervalId = setInterval(() => {
-          if (!kioskActive || kioskPaused) return;
-          kioskRemainingSeconds--;
-          updateKioskTimerDisplay();
-          if (kioskRemainingSeconds <= 0) {
-            nextKioskProject();
-          }
-        }, 1000);
-      }
-
-      function loadKioskSlide(idx) {
-        kioskQueueIdx = ((idx % kioskQueue.length) + kioskQueue.length) % kioskQueue.length;
-        const proj = kioskQueue[kioskQueueIdx];
-        const mins = config.timingMode === 'custom'
-          ? Math.max(1, parseInt(proj.minutes, 10) || 1)
-          : Math.max(1, parseInt(config.uniformMinutes, 10) || 30);
-
-        kioskRemainingSeconds = mins * 60;
-        document.getElementById('kiosk-current-title').textContent = `${proj.title} (${kioskQueueIdx + 1}/${kioskQueue.length})`;
-        updateKioskTimerDisplay();
-
-        const frame = document.getElementById('kiosk-frame');
-        frame.src = proj.url;
-        revealKioskHud();
-      }
-
-      function nextKioskProject() {
-        if (!kioskActive || !kioskQueue.length) return;
-        loadKioskSlide(kioskQueueIdx + 1);
-      }
-
-      function togglePauseKiosk() {
-        kioskPaused = !kioskPaused;
-        const btn = document.getElementById('kiosk-btn-pause');
-        btn.textContent = kioskPaused ? 'Resume' : 'Pause';
-        btn.classList.toggle('bg-amber-500/30', kioskPaused);
-        btn.classList.toggle('text-amber-200', kioskPaused);
-        revealKioskHud();
-      }
-
-      function exitKioskMode() {
-        kioskActive = false;
-        kioskPaused = false;
-        if (kioskIntervalId) {
-          clearInterval(kioskIntervalId);
-          kioskIntervalId = null;
-        }
-        const frame = document.getElementById('kiosk-frame');
-        frame.src = 'about:blank';
-        const overlay = document.getElementById('kiosk-overlay');
-        overlay.classList.add('hidden');
-        overlay.classList.remove('flex');
-        resetIdleTimer();
-      }
-
-      function updateKioskTimerDisplay() {
-        const hrs = Math.floor(kioskRemainingSeconds / 3600);
-        const mins = Math.floor((kioskRemainingSeconds % 3600) / 60);
-        const secs = kioskRemainingSeconds % 60;
-        const pad = n => String(n).padStart(2, '0');
-        document.getElementById('kiosk-timer-display').textContent =
-          hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
-      }
-
-      function revealKioskHud() {
-        const hud = document.getElementById('kiosk-hud');
-        hud.classList.remove('hud-hidden');
-        if (hudHideTimeout) clearTimeout(hudHideTimeout);
-        hudHideTimeout = setTimeout(() => {
-          if (kioskActive && !kioskPaused) {
-            hud.classList.add('hud-hidden');
-          }
-        }, 4500);
-      }
-
-      /* -------------------- IDLE AUTO-START TIMER -------------------- */
-      function resetIdleTimer() {
-        stopIdleTimer();
-        if (kioskActive || !isConfigModalHidden()) return;
-        if (!config.cycleEnabled || config.idleAutoStartSeconds <= 0) return;
-
-        idleSecondsRemaining = config.idleAutoStartSeconds;
-        const badge = document.getElementById('idle-countdown-badge');
-        const label = document.getElementById('idle-seconds-left');
-        badge.classList.remove('hidden');
-        label.textContent = String(idleSecondsRemaining);
-
-        idleTimerId = setInterval(() => {
-          idleSecondsRemaining--;
-          label.textContent = String(Math.max(0, idleSecondsRemaining));
-          if (idleSecondsRemaining <= 0) {
-            stopIdleTimer();
-            startAutoCycle(0);
-          }
-        }, 1000);
-      }
-
-      function stopIdleTimer() {
-        if (idleTimerId) {
-          clearInterval(idleTimerId);
-          idleTimerId = null;
-        }
-        document.getElementById('idle-countdown-badge').classList.add('hidden');
-      }
-
-      /* -------------------- CONFIG MODAL & LIVE VERIFICATION UI -------------------- */
-      let draftConfig = null;
-
-      function isConfigModalHidden() {
-        return document.getElementById('config-modal').classList.contains('hidden');
-      }
-
-      function openConfigModal() {
-        stopIdleTimer();
-        draftConfig = structuredClone(config);
-
-        document.getElementById('cfg-cycle-enabled').checked = draftConfig.cycleEnabled;
-        document.getElementById('cfg-timing-mode').value = draftConfig.timingMode;
-        document.getElementById('cfg-uniform-minutes').value = draftConfig.uniformMinutes;
-        document.getElementById('cfg-idle-seconds').value = draftConfig.idleAutoStartSeconds;
-        document.getElementById('cfg-crt-mode').checked = draftConfig.crtMode;
-        document.getElementById('import-json-box').classList.add('hidden');
-        resetNewProjectVerifyBanner();
-
-        syncTimingModeInputs();
-        renderConfigProjectList();
-
-        const modal = document.getElementById('config-modal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-
-        // Automatically run verification on all configured projects when Config opens
-        verifyAllDraftProjects(false);
-      }
-
-      function closeConfigModal() {
-        const modal = document.getElementById('config-modal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        resetIdleTimer();
-      }
-
-      function syncTimingModeInputs() {
-        const mode = document.getElementById('cfg-timing-mode').value;
-        const uniformWrap = document.getElementById('uniform-minutes-wrap');
-        uniformWrap.style.opacity = mode === 'uniform' ? '1' : '0.45';
-      }
-
-      function resetNewProjectVerifyBanner() {
-        const bar = document.getElementById('new-proj-verify-bar');
-        const forceWrap = document.getElementById('new-proj-force-wrap');
-        bar.classList.add('hidden');
-        forceWrap.classList.add('hidden');
-        forceWrap.classList.remove('flex');
-      }
-
-      function renderNewProjectVerifyBanner(state) {
-        const bar = document.getElementById('new-proj-verify-bar');
-        const icon = document.getElementById('new-proj-verify-icon');
-        const msg = document.getElementById('new-proj-verify-msg');
-        const forceWrap = document.getElementById('new-proj-force-wrap');
-
-        bar.classList.remove('hidden');
-        forceWrap.classList.add('hidden');
-        forceWrap.classList.remove('flex');
-
-        if (state.status === 'checking') {
-          bar.className = 'rounded-xl px-3.5 py-2.5 border text-xs flex flex-wrap items-center justify-between gap-3 bg-sky-500/10 border-sky-400/35 text-sky-200';
-          icon.innerHTML = '<span class="spin-icon">⏳</span>';
-          msg.textContent = state.message;
-        } else if (state.status === 'verified') {
-          bar.className = 'rounded-xl px-3.5 py-2.5 border text-xs flex flex-wrap items-center justify-between gap-3 bg-emerald-500/15 border-emerald-400/45 text-emerald-200';
-          icon.textContent = '✓';
-          msg.textContent = state.message;
-        } else if (state.status === 'missing') {
-          bar.className = 'rounded-xl px-3.5 py-2.5 border text-xs flex flex-wrap items-center justify-between gap-3 bg-rose-500/15 border-rose-400/50 text-rose-200';
-          icon.textContent = '✕';
-          msg.textContent = state.message;
-          forceWrap.classList.remove('hidden');
-          forceWrap.classList.add('flex');
-        } else {
-          bar.className = 'rounded-xl px-3.5 py-2.5 border text-xs flex flex-wrap items-center justify-between gap-3 bg-amber-500/15 border-amber-400/45 text-amber-200';
-          icon.textContent = '⚠';
-          msg.textContent = state.message;
-        }
-      }
-
-      async function triggerNewSlugCheck(forceRefresh = false) {
-        const slugVal = document.getElementById('new-proj-slug').value.trim();
-        if (!slugVal) {
-          resetNewProjectVerifyBanner();
-          return null;
-        }
-
-        const token = ++newSlugLatestToken;
-        const resolvedBase = resolveProjectUrl(slugVal, '');
-        const indexUrl = resolveIndexHtmlUrl(resolvedBase);
-
-        renderNewProjectVerifyBanner({
-          status: 'checking',
-          message: `Checking ${indexUrl}...`
-        });
-
-        const result = await verifyProjectAndIndexHtml(slugVal, forceRefresh);
-        if (token === newSlugLatestToken) {
-          renderNewProjectVerifyBanner(result);
-        }
-        return result;
-      }
-
-      function getStatusPillHtml(indexUrl) {
-        const entry = verificationCache.get(indexUrl);
-        if (!entry || entry.status === 'checking') {
-          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-400/35 text-sky-300 font-mono-code text-[10px]" title="Checking ${escapeAttr(indexUrl)}">
-            <span class="spin-icon">⏳</span> Checking
-          </span>`;
-        }
-        if (entry.status === 'verified') {
-          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-mono-code text-[10px]" title="${escapeAttr(entry.message)}">
-            ✓ index.html
-          </span>`;
-        }
-        if (entry.status === 'missing') {
-          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-400/50 text-rose-300 font-mono-code text-[10px]" title="${escapeAttr(entry.message)}">
-            ✕ Missing
-          </span>`;
-        }
-        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/40 text-amber-300 font-mono-code text-[10px]" title="${escapeAttr(entry.message)}">
-          ⚠ Unverified
-        </span>`;
-      }
-
-      async function verifySingleDraftProject(idx, forceRefresh = true) {
-        const proj = draftConfig.projects[idx];
-        if (!proj) return;
-        const indexUrl = resolveIndexHtmlUrl(proj.url);
-        verificationCache.set(indexUrl, {
-          status: 'checking',
-          message: `Checking ${indexUrl}...`,
-          indexUrl,
-          timestamp: Date.now()
-        });
-        renderConfigProjectList();
-        await verifyProjectAndIndexHtml(proj.slug, forceRefresh);
-        renderConfigProjectList();
-      }
-
-      async function verifyAllDraftProjects(forceRefresh = true) {
-        if (!draftConfig || !draftConfig.projects.length) return;
-        draftConfig.projects.forEach(proj => {
-          const indexUrl = resolveIndexHtmlUrl(proj.url);
-          if (forceRefresh || !verificationCache.has(indexUrl)) {
-            verificationCache.set(indexUrl, {
-              status: 'checking',
-              message: `Checking ${indexUrl}...`,
-              indexUrl,
-              timestamp: Date.now()
-            });
-          }
-        });
-        renderConfigProjectList();
-
-        await Promise.all(
-          draftConfig.projects.map(proj => verifyProjectAndIndexHtml(proj.slug, forceRefresh))
-        );
-        if (!isConfigModalHidden()) {
-          renderConfigProjectList();
-        }
-      }
-
-      function renderConfigProjectList() {
-        const listEl = document.getElementById('cfg-project-list');
-        const countEl = document.getElementById('cfg-project-count');
-        countEl.textContent = String(draftConfig.projects.length);
-        listEl.innerHTML = '';
-
-        draftConfig.projects.forEach((proj, idx) => {
-          const indexUrl = resolveIndexHtmlUrl(proj.url);
-          const row = document.createElement('div');
-          row.className = 'bg-slate-950/75 border border-slate-800 rounded-xl p-3.5 grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center';
-
-          row.innerHTML = `
-            <div class="md:col-span-3">
-              <label class="block text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Display Title</label>
-              <input type="text" data-field="title" data-idx="${idx}" value="${escapeAttr(proj.title)}"
-                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-sky-400" />
-            </div>
-            <div class="md:col-span-3">
-              <div class="flex items-center justify-between mb-0.5">
-                <label class="text-[10px] uppercase tracking-wider text-slate-500">Repo Slug / URL</label>
-                ${getStatusPillHtml(indexUrl)}
-              </div>
-              <input type="text" data-field="slug" data-idx="${idx}" value="${escapeAttr(proj.slug)}"
-                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono-code text-sky-300 focus:outline-none focus:border-sky-400" />
-            </div>
-            <div class="md:col-span-2">
-              <label class="block text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Subtitle</label>
-              <input type="text" data-field="subtitle" data-idx="${idx}" value="${escapeAttr(proj.subtitle)}"
-                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-sky-400" />
-            </div>
-            <div class="md:col-span-1">
-              <label class="block text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Mins</label>
-              <input type="number" min="0" max="1440" data-field="minutes" data-idx="${idx}" value="${proj.minutes}"
-                title="Custom minutes (0 = skip in Auto-Cycle)"
-                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono-code text-white focus:outline-none focus:border-sky-400" />
-            </div>
-            <div class="md:col-span-3 flex items-center justify-end gap-1.5 pt-3 md:pt-4">
-              <button type="button" data-action="recheck" data-idx="${idx}" title="Re-verify project & index.html"
-                class="px-2 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 font-mono-code text-[11px] font-semibold cursor-pointer">
-                Check
-              </button>
-              <input type="color" data-field="accent" data-idx="${idx}" value="${proj.accent}" title="Accent Color"
-                class="w-8 h-8 bg-slate-900 border border-slate-700 rounded-lg p-0.5 cursor-pointer" />
-              <button type="button" data-action="up" data-idx="${idx}" title="Move Up"
-                class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer disabled:opacity-30" ${idx === 0 ? 'disabled' : ''}>▲</button>
-              <button type="button" data-action="down" data-idx="${idx}" title="Move Down"
-                class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer disabled:opacity-30" ${idx === draftConfig.projects.length - 1 ? 'disabled' : ''}>▼</button>
-              <button type="button" data-action="delete" data-idx="${idx}" title="Remove Project"
-                class="w-8 h-8 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/30 text-rose-300 text-xs font-bold cursor-pointer">✕</button>
-            </div>
-          `;
-
-          listEl.appendChild(row);
-        });
-
-        // Attach inline edit listeners
-        listEl.querySelectorAll('input').forEach(inp => {
-          inp.addEventListener('change', async (e) => {
-            const idx = parseInt(e.target.dataset.idx, 10);
-            const field = e.target.dataset.field;
-            const proj = draftConfig.projects[idx];
-            if (!proj) return;
-
-            if (field === 'minutes') {
-              proj.minutes = Math.max(0, parseInt(e.target.value, 10) || 0);
-            } else if (field === 'slug') {
-              proj.slug = e.target.value.trim();
-              proj.url = resolveProjectUrl(proj.slug, '');
-              await verifySingleDraftProject(idx, true);
-            } else {
-              proj[field] = e.target.value;
+            if (apiRes.status === 404) {
+              return { ok: false, message: `Missing: Repo "${repoSlug}" or its index.html was not found.` };
             }
-          });
-        });
-
-        listEl.querySelectorAll('button[data-action]').forEach(btn => {
-          btn.addEventListener('click', async (e) => {
-            const idx = parseInt(e.currentTarget.dataset.idx, 10);
-            const action = e.currentTarget.dataset.action;
-            if (action === 'recheck') {
-              await verifySingleDraftProject(idx, true);
-            } else if (action === 'up' && idx > 0) {
-              [draftConfig.projects[idx - 1], draftConfig.projects[idx]] = [draftConfig.projects[idx], draftConfig.projects[idx - 1]];
-              renderConfigProjectList();
-            } else if (action === 'down' && idx < draftConfig.projects.length - 1) {
-              [draftConfig.projects[idx + 1], draftConfig.projects[idx]] = [draftConfig.projects[idx], draftConfig.projects[idx + 1]];
-              renderConfigProjectList();
-            } else if (action === 'delete') {
-              if (draftConfig.projects.length <= 1) {
-                showToast('Keep at least one project in the menu.');
-                return;
-              }
-              draftConfig.projects.splice(idx, 1);
-              renderConfigProjectList();
-            }
-          });
-        });
-      }
-
-      async function addDraftProject(bypassMissingWarning = false) {
-        const slugInput = document.getElementById('new-proj-slug');
-        const titleInput = document.getElementById('new-proj-title');
-        const subInput = document.getElementById('new-proj-subtitle');
-        const minsInput = document.getElementById('new-proj-mins');
-        const colorInput = document.getElementById('new-proj-color');
-
-        const rawSlug = slugInput.value.trim();
-        if (!rawSlug) {
-          showToast('Enter a project repo slug or URL first.');
-          slugInput.focus();
-          return;
-        }
-
-        // Verify existence & index.html before adding unless user explicitly clicked "Add Anyway"
-        if (!bypassMissingWarning) {
-          const check = await triggerNewSlugCheck(false);
-          if (check && check.status === 'missing') {
-            showToast('Project or index.html was not found (404). Fix the name or click "Add Anyway".');
-            slugInput.focus();
-            return;
+          } catch (err) {
+            return { ok: false, message: `Unable to verify ${indexUrl} (network/CORS blocked).` };
           }
         }
 
-        const newProj = normalizeProject({
-          slug: rawSlug,
-          title: titleInput.value.trim(),
-          subtitle: subInput.value.trim(),
-          accent: colorInput.value,
-          minutes: Math.max(0, parseInt(minsInput.value, 10) || 0)
-        }, draftConfig.projects.length);
-
-        draftConfig.projects.push(newProj);
-
-        slugInput.value = '';
-        titleInput.value = '';
-        subInput.value = '';
-        minsInput.value = '30';
-        resetNewProjectVerifyBanner();
-
-        renderConfigProjectList();
-        showToast(`Added "${newProj.title}"`);
+        return { ok: false, message: `Could not confirm index.html at ${indexUrl}.` };
       }
 
-      function commitDraftConfig(launchCycleAfter = false) {
-        draftConfig.cycleEnabled = document.getElementById('cfg-cycle-enabled').checked;
-        draftConfig.timingMode = document.getElementById('cfg-timing-mode').value === 'custom' ? 'custom' : 'uniform';
-        draftConfig.uniformMinutes = Math.max(1, parseInt(document.getElementById('cfg-uniform-minutes').value, 10) || 30);
-        draftConfig.idleAutoStartSeconds = Math.max(0, parseInt(document.getElementById('cfg-idle-seconds').value, 10) || 0);
-        draftConfig.crtMode = document.getElementById('cfg-crt-mode').checked;
-        draftConfig.projects = draftConfig.projects.map(normalizeProject);
-
-        config = structuredClone(draftConfig);
-        saveConfig();
-        renderProjectGrid();
-        closeConfigModal();
-        showToast('Launcher configuration saved!');
-
-        if (launchCycleAfter) {
-          startAutoCycle(0);
-        }
-      }
-
-      /* -------------------- CLOCK & WEATHER -------------------- */
+      /* -------------------------------------------------------
+         Clock, Date & Live Weather (Buckhall / Manassas, VA)
+      ------------------------------------------------------- */
       function updateClock() {
         const now = new Date();
-        let hours = now.getHours();
-        const ampm = hours >= 12 ? 'PM' : 'AM';
-        hours = hours % 12 || 12;
-        const mins = String(now.getMinutes()).padStart(2, '0');
-        const secs = String(now.getSeconds()).padStart(2, '0');
-
-        document.getElementById('live-clock').innerHTML =
-          `${String(hours).padStart(2, '0')}:${mins}:${secs} <span class="text-2xl text-sky-400 font-semibold">${ampm}</span>`;
-
+        const timeStr = now.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true
+        });
         const dateStr = now.toLocaleDateString('en-US', {
           weekday: 'long',
-          month: 'long',
+          month: 'short',
           day: 'numeric',
           year: 'numeric'
         });
-        document.getElementById('live-date').textContent = dateStr;
 
-        const startOfYear = new Date(now.getFullYear(), 0, 1);
-        const dayOfYear = Math.floor((now - startOfYear) / 86400000) + 1;
-        const weekNum = Math.ceil((dayOfYear + startOfYear.getDay()) / 7);
-        document.getElementById('live-meta').textContent = `WK ${String(weekNum).padStart(2, '0')} • JULIAN ${String(dayOfYear).padStart(3, '0')}`;
+        const startOfYear = new Date(now.getFullYear(), 0, 0);
+        const julianDay = Math.floor((now - startOfYear) / 86400000);
+
+        document.getElementById('clock-time').textContent = timeStr;
+        document.getElementById('clock-date').textContent = `${dateStr} • DOY ${String(julianDay).padStart(3, '0')}`;
       }
 
-      async function fetchWeather() {
-        const url = 'https://api.open-meteo.com/v1/forecast?latitude=38.79&longitude=-77.52&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=America%2FNew_York&forecast_days=1';
-        try {
-          const res = await fetch(url);
-          if (!res.ok) throw new Error('Weather HTTP error');
-          const data = await res.json();
-          const cur = data.current;
-          const daily = data.daily;
-
-          const temp = Math.round(cur.temperature_2m);
-          const hi = Math.round(daily.temperature_2m_max[0]);
-          const lo = Math.round(daily.temperature_2m_min[0]);
-          const info = decodeWmoWeather(cur.weather_code, cur.is_day === 1);
-
-          document.getElementById('weather-icon').textContent = info.icon;
-          document.getElementById('weather-temp').textContent = `${temp}°`;
-          document.getElementById('weather-cond').textContent = info.label;
-          document.getElementById('weather-hl').textContent = `H:${hi}° L:${lo}°`;
-        } catch (err) {
-          console.warn('Weather fetch failed, using fallback:', err);
-          document.getElementById('weather-cond').textContent = 'Offline';
-        }
-      }
-
-      function decodeWmoWeather(code, isDay) {
-        if (code === 0) return { icon: isDay ? '☀️' : '🌙', label: 'Clear' };
-        if (code <= 2) return { icon: isDay ? '⛅' : '☁️', label: 'Partly Cloudy' };
-        if (code === 3) return { icon: '☁️', label: 'Overcast' };
-        if (code === 45 || code === 48) return { icon: '🌫️', label: 'Fog' };
-        if (code >= 51 && code <= 67) return { icon: '🌧️', label: 'Rain' };
-        if (code >= 71 && code <= 77) return { icon: '❄️', label: 'Snow' };
-        if (code >= 80 && code <= 82) return { icon: '🌦️', label: 'Showers' };
+      function weatherCodeToInfo(code) {
+        if (code === 0) return { icon: '☀️', label: 'Clear Sky' };
+        if (code <= 3) return { icon: '⛅', label: 'Partly Cloudy' };
+        if (code <= 48) return { icon: '🌫️', label: 'Foggy' };
+        if (code <= 67) return { icon: '🌧️', label: 'Rain' };
+        if (code <= 77) return { icon: '❄️', label: 'Snow' };
+        if (code <= 82) return { icon: '🌦️', label: 'Showers' };
         if (code >= 95) return { icon: '⛈️', label: 'Thunderstorm' };
         return { icon: '🌤️', label: 'Fair' };
       }
 
-      /* -------------------- SCREEN WAKE LOCK -------------------- */
-      async function initWakeLock() {
-        const statusEl = document.getElementById('wake-lock-status');
-        if (!('wakeLock' in navigator)) {
-          statusEl.textContent = 'WAKE-LOCK: N/A';
-          return;
-        }
+      async function fetchWeather() {
         try {
-          await navigator.wakeLock.request('screen');
-          statusEl.textContent = 'WAKE-LOCK: ACTIVE';
-          statusEl.classList.replace('text-slate-500', 'text-emerald-400/80');
+          const url = 'https://api.open-meteo.com/v1/forecast?latitude=38.7509&longitude=-77.4753&current=temperature_2m,weather_code&temperature_unit=fahrenheit';
+          const res = await fetch(url);
+          if (!res.ok) return;
+          const data = await res.json();
+          const temp = Math.round(data.current.temperature_2m);
+          const info = weatherCodeToInfo(data.current.weather_code);
+          document.getElementById('weather-icon').textContent = info.icon;
+          document.getElementById('weather-temp').textContent = `${temp}°F`;
+          document.getElementById('weather-desc').textContent = `Buckhall, VA • ${info.label}`;
         } catch (_) {
-          statusEl.textContent = 'WAKE-LOCK: STANDBY';
+          document.getElementById('weather-desc').textContent = 'Buckhall, VA • Offline';
         }
       }
 
-      /* -------------------- UTILITIES -------------------- */
-      function showToast(msg) {
-        const el = document.getElementById('global-toast');
-        el.textContent = msg;
-        el.style.opacity = '1';
-        clearTimeout(el._t);
-        el._t = setTimeout(() => {
-          el.style.opacity = '0';
-        }, 3000);
+      /* -------------------------------------------------------
+         Render Main Project Grid
+      ------------------------------------------------------- */
+      function renderProjectGrid() {
+        const grid = document.getElementById('project-grid');
+        grid.innerHTML = '';
+
+        config.projects.forEach((proj, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'project-card nav-item';
+          btn.dataset.index = String(idx);
+          btn.style.setProperty('--card-accent', proj.accent || '#38bdf8');
+
+          const mins = config.timingMode === 'custom'
+            ? Number(proj.customMinutes ?? 0)
+            : Number(config.globalMinutes ?? 30);
+
+          const cycleBadge = mins <= 0
+            ? `<span class="badge skip">Cycle: Skip (0m)</span>`
+            : `<span class="badge">Cycle: ${mins}m</span>`;
+
+          btn.innerHTML = `
+            <div class="card-top">
+              <div class="card-icon">${proj.icon || '📺'}</div>
+              <div class="card-badges">
+                ${cycleBadge}
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-title">${escapeHtml(proj.title || formatTitleFromSlug(proj.slug))}</div>
+              <div class="card-subtitle">${escapeHtml(proj.subtitle || 'GitHub Pages Application')}</div>
+            </div>
+            <div class="card-footer">
+              <span>${escapeHtml(resolveProjectUrl(proj.slug))}</span>
+              <span>LAUNCH ▶</span>
+            </div>
+          `;
+
+          btn.addEventListener('click', () => {
+            launchProject(proj);
+          });
+
+          grid.appendChild(btn);
+        });
+
+        const cycleBtn = document.getElementById('btn-start-cycle');
+        if (config.autoCycleEnabled) {
+          cycleBtn.classList.add('cycle-active');
+          cycleBtn.textContent = '▶ Auto-Cycle (ON)';
+        } else {
+          cycleBtn.classList.remove('cycle-active');
+          cycleBtn.textContent = '▶ Auto-Cycle';
+        }
+      }
+
+      function launchProject(proj) {
+        const targetUrl = resolveProjectUrl(proj.slug);
+        window.location.href = targetUrl;
       }
 
       function escapeHtml(str) {
@@ -1564,188 +1373,750 @@
           .replace(/"/g, '&quot;');
       }
 
-      function escapeAttr(str) {
-        return escapeHtml(str).replace(/'/g, '&#39;');
-      }
+      /* -------------------------------------------------------
+         Dual-View Crossfade & 10-Variant CRT Glitch Engine
+      ------------------------------------------------------- */
+      function transitionViews(currentView, nextView, forcedEffect = 'random-mix') {
+        isTransitioning = true;
+        let chosenEffect = 'fade-out';
 
-      /* -------------------- KEYBOARD & REMOTE D-PAD -------------------- */
-      document.addEventListener('keydown', (e) => {
-        if (!kioskActive && isConfigModalHidden()) {
-          resetIdleTimer();
+        if (forcedEffect === 'random-glitch') {
+          chosenEffect = GLITCH_CLASSES[Math.floor(Math.random() * GLITCH_CLASSES.length)];
+        } else if (forcedEffect && forcedEffect !== 'random-mix') {
+          chosenEffect = forcedEffect;
+        } else {
+          const isGlitch = Math.random() < 0.2;
+          if (isGlitch) {
+            chosenEffect = GLITCH_CLASSES[Math.floor(Math.random() * GLITCH_CLASSES.length)];
+          }
         }
 
-        if (kioskActive) {
-          revealKioskHud();
+        currentView.classList.add(chosenEffect);
+
+        const effectBadge = document.getElementById('hud-last-effect');
+        if (effectBadge && previewMode) {
+          effectBadge.textContent = `FX: ${chosenEffect}`;
+        }
+
+        // Force reflow and apply opacity shift
+        requestAnimationFrame(() => {
+          currentView.style.opacity = '0';
+          nextView.style.opacity = '1';
+        });
+
+        setTimeout(() => {
+          currentView.className = 'view';
+          nextView.className = 'view active';
+          isTransitioning = false;
+          if (!previewMode) {
+            currentView.src = 'about:blank';
+          }
+        }, 500);
+      }
+
+      function loadCycleProjectWithTransition(projectUrl, isInitial = false, forcedEffect = 'random-mix') {
+        const frameA = document.getElementById('cycle-frame-a');
+        const frameB = document.getElementById('cycle-frame-b');
+
+        if (isInitial) {
+          activeFrameId = 'cycle-frame-a';
+          frameA.className = 'view active';
+          frameA.style.opacity = '1';
+          frameA.src = projectUrl;
+
+          frameB.className = 'view';
+          frameB.style.opacity = '0';
+          frameB.src = 'about:blank';
+          return;
+        }
+
+        const currentView = activeFrameId === 'cycle-frame-a' ? frameA : frameB;
+        const nextView = activeFrameId === 'cycle-frame-a' ? frameB : frameA;
+
+        nextView.className = 'view';
+        nextView.style.opacity = '0';
+
+        // In preview mode between 2 projects, if nextView already has the target URL loaded, swap immediately
+        if (previewMode && nextView.dataset.loadedUrl === projectUrl) {
+          activeFrameId = nextView.id;
+          transitionViews(currentView, nextView, forcedEffect);
+          return;
+        }
+
+        let transitioned = false;
+        const runSwap = () => {
+          if (transitioned) return;
+          transitioned = true;
+          nextView.dataset.loadedUrl = projectUrl;
+          activeFrameId = nextView.id;
+          transitionViews(currentView, nextView, forcedEffect);
+        };
+
+        nextView.onload = runSwap;
+        nextView.src = projectUrl;
+        setTimeout(runSwap, 1500);
+      }
+
+      /* -------------------------------------------------------
+         Test Transitions Previewer (Between 2 Configured Projects)
+      ------------------------------------------------------- */
+      function startTransitionPreview() {
+        const sourceProjects = (draftConfig && document.getElementById('config-modal').classList.contains('open'))
+          ? draftConfig.projects
+          : config.projects;
+
+        if (!sourceProjects || sourceProjects.length < 2) {
+          alert('Configure at least 2 projects to test transitions between them.');
+          return;
+        }
+
+        closeConfigModal();
+
+        previewPair = [sourceProjects[0], sourceProjects[1]];
+        previewIndex = 0;
+        previewMode = true;
+        previewAutoLoop = false;
+        cycleRunning = true;
+        cyclePaused = false;
+
+        const hud = document.getElementById('cycle-hud');
+        hud.classList.add('preview-locked');
+        hud.classList.remove('hud-hidden');
+
+        document.getElementById('hud-timer').style.display = 'none';
+        document.getElementById('hud-pause-btn').style.display = 'none';
+        document.getElementById('hud-last-effect').style.display = 'inline-block';
+        document.getElementById('hud-last-effect').textContent = 'FX: READY';
+        document.getElementById('hud-effect-select').style.display = 'inline-block';
+        document.getElementById('hud-effect-select').value = 'random-glitch';
+        document.getElementById('hud-auto-preview-btn').style.display = 'inline-block';
+        document.getElementById('hud-auto-preview-btn').classList.remove('active-toggle');
+        document.getElementById('hud-auto-preview-btn').textContent = 'Auto-Swap: OFF';
+        document.getElementById('hud-next-btn').textContent = '⚡ Swap Now';
+
+        document.getElementById('cycle-overlay').classList.add('active');
+
+        const p0 = previewPair[0];
+        const p1 = previewPair[1];
+        const url0 = resolveProjectUrl(p0.slug);
+        const url1 = resolveProjectUrl(p1.slug);
+
+        document.getElementById('hud-project-name').textContent =
+          `PREVIEW: ${p0.title || formatTitleFromSlug(p0.slug)} ↔ ${p1.title || formatTitleFromSlug(p1.slug)}`;
+
+        // Preload both projects into Frame A and Frame B so swaps trigger instantaneously
+        const frameA = document.getElementById('cycle-frame-a');
+        const frameB = document.getElementById('cycle-frame-b');
+        activeFrameId = 'cycle-frame-a';
+        frameA.className = 'view active';
+        frameA.style.opacity = '1';
+        frameA.dataset.loadedUrl = url0;
+        frameA.src = url0;
+
+        frameB.className = 'view';
+        frameB.style.opacity = '0';
+        frameB.dataset.loadedUrl = url1;
+        frameB.src = url1;
+
+        if (cycleIntervalId) clearInterval(cycleIntervalId);
+        cycleIntervalId = setInterval(() => {
+          if (!cycleRunning || !previewMode || !previewAutoLoop || isTransitioning) return;
+          triggerPreviewSwap();
+        }, 3000);
+      }
+
+      function triggerPreviewSwap() {
+        if (isTransitioning || !previewPair.length) return;
+        previewIndex = (previewIndex + 1) % 2;
+        const targetProj = previewPair[previewIndex];
+        const chosenEffect = document.getElementById('hud-effect-select').value;
+        loadCycleProjectWithTransition(resolveProjectUrl(targetProj.slug), false, chosenEffect);
+      }
+
+      /* -------------------------------------------------------
+         Auto-Cycle Kiosk Controller
+      ------------------------------------------------------- */
+      function getActiveCycleQueue() {
+        return config.projects
+          .map(proj => {
+            const mins = config.timingMode === 'custom'
+              ? Number(proj.customMinutes ?? 0)
+              : Number(config.globalMinutes ?? 30);
+            return { ...proj, durationMinutes: mins };
+          })
+          .filter(item => item.durationMinutes > 0);
+      }
+
+      function startAutoCycle() {
+        cycleQueue = getActiveCycleQueue();
+        if (!cycleQueue.length) {
+          alert('No projects have a cycle duration greater than 0 minutes. Update durations in Config.');
+          return;
+        }
+
+        previewMode = false;
+        previewAutoLoop = false;
+        cycleRunning = true;
+        cyclePaused = false;
+        cycleQueueIndex = 0;
+
+        const hud = document.getElementById('cycle-hud');
+        hud.classList.remove('preview-locked');
+        document.getElementById('hud-timer').style.display = 'inline-block';
+        document.getElementById('hud-pause-btn').style.display = 'inline-block';
+        document.getElementById('hud-last-effect').style.display = 'none';
+        document.getElementById('hud-effect-select').style.display = 'none';
+        document.getElementById('hud-auto-preview-btn').style.display = 'none';
+        document.getElementById('hud-next-btn').textContent = 'Next ⏭';
+        document.getElementById('hud-pause-btn').textContent = 'Pause';
+
+        document.getElementById('cycle-overlay').classList.add('active');
+
+        activateCycleItem(0, true);
+        revealCycleHud();
+
+        if (cycleIntervalId) clearInterval(cycleIntervalId);
+        cycleIntervalId = setInterval(() => {
+          if (!cycleRunning || cyclePaused || previewMode) return;
+          cycleRemainingSec -= 1;
+          updateCycleHudTimer();
+
+          if (cycleRemainingSec <= 0) {
+            advanceCycleProject();
+          }
+        }, 1000);
+      }
+
+      function activateCycleItem(index, isInitial = false) {
+        cycleQueueIndex = index % cycleQueue.length;
+        const current = cycleQueue[cycleQueueIndex];
+        cycleRemainingSec = Math.max(1, Math.round(current.durationMinutes * 60));
+
+        document.getElementById('hud-project-name').textContent =
+          `${current.title || formatTitleFromSlug(current.slug)} (${cycleQueueIndex + 1}/${cycleQueue.length})`;
+        updateCycleHudTimer();
+
+        loadCycleProjectWithTransition(resolveProjectUrl(current.slug), isInitial, 'random-mix');
+      }
+
+      function advanceCycleProject() {
+        if (previewMode) {
+          triggerPreviewSwap();
+          return;
+        }
+        if (!cycleQueue.length) return;
+        activateCycleItem((cycleQueueIndex + 1) % cycleQueue.length, false);
+        revealCycleHud();
+      }
+
+      function stopAutoCycle() {
+        cycleRunning = false;
+        cyclePaused = false;
+        previewMode = false;
+        previewAutoLoop = false;
+        if (cycleIntervalId) {
+          clearInterval(cycleIntervalId);
+          cycleIntervalId = null;
+        }
+        document.getElementById('cycle-overlay').classList.remove('active');
+        const frameA = document.getElementById('cycle-frame-a');
+        const frameB = document.getElementById('cycle-frame-b');
+        frameA.src = 'about:blank';
+        frameB.src = 'about:blank';
+        delete frameA.dataset.loadedUrl;
+        delete frameB.dataset.loadedUrl;
+        lastInteractionTime = Date.now();
+      }
+
+      function updateCycleHudTimer() {
+        const mins = Math.floor(Math.max(0, cycleRemainingSec) / 60);
+        const secs = Math.max(0, cycleRemainingSec) % 60;
+        document.getElementById('hud-timer').textContent =
+          `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function revealCycleHud() {
+        if (previewMode) return;
+        const hud = document.getElementById('cycle-hud');
+        hud.classList.remove('hud-hidden');
+        if (hudHideTimeout) clearTimeout(hudHideTimeout);
+        hudHideTimeout = setTimeout(() => {
+          hud.classList.add('hud-hidden');
+        }, 4500);
+      }
+
+      /* -------------------------------------------------------
+         Configuration Modal & Live Validation
+      ------------------------------------------------------- */
+      let draftConfig = null;
+
+      function openConfigModal() {
+        draftConfig = structuredClone(config);
+        lastVerifiedSlug = '';
+        lastVerifiedOk = false;
+        hideVerifyBanner();
+
+        document.getElementById('new-slug').value = '';
+        document.getElementById('new-title').value = '';
+        document.getElementById('new-subtitle').value = '';
+        document.getElementById('btn-add-anyway').style.display = 'none';
+
+        document.getElementById('cfg-autocycle-enabled').checked = !!draftConfig.autoCycleEnabled;
+        document.getElementById('cfg-timing-mode').value = draftConfig.timingMode || 'uniform';
+        document.getElementById('cfg-global-mins').value = draftConfig.globalMinutes ?? 30;
+        document.getElementById('cfg-idle-mins').value = draftConfig.idleAutoStartMinutes ?? 0;
+
+        syncTimingModeVisibility();
+        renderConfigProjectList();
+        refreshJsonTextarea();
+
+        document.getElementById('config-modal').classList.add('open');
+      }
+
+      function closeConfigModal() {
+        document.getElementById('config-modal').classList.remove('open');
+        lastInteractionTime = Date.now();
+      }
+
+      function syncTimingModeVisibility() {
+        const mode = document.getElementById('cfg-timing-mode').value;
+        document.getElementById('global-mins-wrap').style.opacity = mode === 'uniform' ? '1' : '0.45';
+      }
+
+      function showVerifyBanner(type, text) {
+        const banner = document.getElementById('verify-banner');
+        banner.className = `show ${type}`;
+        document.getElementById('verify-msg').textContent = text;
+      }
+
+      function hideVerifyBanner() {
+        const banner = document.getElementById('verify-banner');
+        banner.className = '';
+      }
+
+      async function handleVerifyNewSlug() {
+        const slug = document.getElementById('new-slug').value.trim();
+        if (!slug) {
+          showVerifyBanner('warn', 'Enter a project name or repository slug first.');
+          return false;
+        }
+        showVerifyBanner('warn', `Checking ${resolveIndexCheckUrl(slug)}...`);
+        const result = await verifyProjectAndIndexHtml(slug);
+        lastVerifiedSlug = slug;
+        lastVerifiedOk = result.ok;
+        verifyCache[slug] = { ok: result.ok, label: result.ok ? '✓ index.html' : '✕ Missing' };
+
+        if (result.ok) {
+          showVerifyBanner('ok', result.message);
+          document.getElementById('btn-add-anyway').style.display = 'none';
+        } else {
+          showVerifyBanner('err', result.message);
+          document.getElementById('btn-add-anyway').style.display = 'inline-block';
+        }
+        return result.ok;
+      }
+
+      function commitNewProjectToDraft() {
+        const slug = document.getElementById('new-slug').value.trim();
+        if (!slug) return;
+
+        const title = document.getElementById('new-title').value.trim() || formatTitleFromSlug(slug);
+        const subtitle = document.getElementById('new-subtitle').value.trim() || 'GitHub Pages Application';
+        const accent = document.getElementById('new-accent').value;
+
+        draftConfig.projects.push({
+          slug,
+          title,
+          subtitle,
+          accent,
+          icon: '📺',
+          customMinutes: Number(document.getElementById('cfg-global-mins').value) || 30
+        });
+
+        document.getElementById('new-slug').value = '';
+        document.getElementById('new-title').value = '';
+        document.getElementById('new-subtitle').value = '';
+        document.getElementById('btn-add-anyway').style.display = 'none';
+        hideVerifyBanner();
+
+        renderConfigProjectList();
+        refreshJsonTextarea();
+      }
+
+      function renderConfigProjectList() {
+        const list = document.getElementById('cfg-project-list');
+        list.innerHTML = '';
+
+        draftConfig.projects.forEach((proj, idx) => {
+          const row = document.createElement('div');
+          row.className = 'project-row';
+
+          const statusInfo = verifyCache[proj.slug];
+          const statusClass = statusInfo ? (statusInfo.ok ? 'ok' : 'err') : '';
+          const statusText = statusInfo ? statusInfo.label : 'Unchecked';
+
+          row.innerHTML = `
+            <div class="row-main">
+              <div class="row-title">${escapeHtml(proj.title || formatTitleFromSlug(proj.slug))}</div>
+              <div class="row-slug">${escapeHtml(proj.slug)}</div>
+            </div>
+            <div>
+              <span class="status-pill ${statusClass}" id="row-status-${idx}">${statusText}</span>
+            </div>
+            <div>
+              <input type="number" min="0" max="1440" value="${Number(proj.customMinutes ?? 30)}"
+                title="Custom minutes (0 = Skip)" data-role="mins" data-idx="${idx}" style="width:100%;" />
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="btn btn-secondary btn-sm" data-role="check" data-idx="${idx}">Check</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-role="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}>▲</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-role="down" data-idx="${idx}" ${idx === draftConfig.projects.length - 1 ? 'disabled' : ''}>▼</button>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="btn btn-danger btn-sm" data-role="del" data-idx="${idx}">✕</button>
+            </div>
+          `;
+
+          list.appendChild(row);
+        });
+
+        list.querySelectorAll('input[data-role="mins"]').forEach(inp => {
+          inp.addEventListener('change', (e) => {
+            const i = Number(e.target.dataset.idx);
+            draftConfig.projects[i].customMinutes = Math.max(0, Number(e.target.value) || 0);
+            refreshJsonTextarea();
+          });
+        });
+
+        list.querySelectorAll('button[data-role="check"]').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            const i = Number(e.target.dataset.idx);
+            const pill = document.getElementById(`row-status-${i}`);
+            pill.className = 'status-pill checking';
+            pill.textContent = 'Checking...';
+            const res = await verifyProjectAndIndexHtml(draftConfig.projects[i].slug);
+            verifyCache[draftConfig.projects[i].slug] = {
+              ok: res.ok,
+              label: res.ok ? '✓ index.html' : '✕ Missing'
+            };
+            renderConfigProjectList();
+          });
+        });
+
+        list.querySelectorAll('button[data-role="up"]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const i = Number(e.target.dataset.idx);
+            if (i <= 0) return;
+            [draftConfig.projects[i - 1], draftConfig.projects[i]] = [draftConfig.projects[i], draftConfig.projects[i - 1]];
+            renderConfigProjectList();
+            refreshJsonTextarea();
+          });
+        });
+
+        list.querySelectorAll('button[data-role="down"]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const i = Number(e.target.dataset.idx);
+            if (i >= draftConfig.projects.length - 1) return;
+            [draftConfig.projects[i + 1], draftConfig.projects[i]] = [draftConfig.projects[i], draftConfig.projects[i + 1]];
+            renderConfigProjectList();
+            refreshJsonTextarea();
+          });
+        });
+
+        list.querySelectorAll('button[data-role="del"]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const i = Number(e.target.dataset.idx);
+            draftConfig.projects.splice(i, 1);
+            renderConfigProjectList();
+            refreshJsonTextarea();
+          });
+        });
+      }
+
+      function refreshJsonTextarea() {
+        document.getElementById('cfg-json-box').value = JSON.stringify(draftConfig, null, 2);
+      }
+
+      /* -------------------------------------------------------
+         TV Remote / Keyboard D-Pad Spatial Navigation
+      ------------------------------------------------------- */
+      let focusedElement = null;
+
+      function getFocusableItems() {
+        return Array.from(document.querySelectorAll('#btn-test-transitions, #btn-start-cycle, #btn-open-config, .project-card'));
+      }
+
+      function setFocus(el) {
+        if (!el) return;
+        document.querySelectorAll('.focused').forEach(n => n.classList.remove('focused'));
+        focusedElement = el;
+        el.classList.add('focused');
+        el.focus({ preventScroll: false });
+      }
+
+      function handleDpadNavigation(key) {
+        const items = getFocusableItems();
+        if (!items.length) return;
+
+        if (!focusedElement || !document.body.contains(focusedElement)) {
+          setFocus(document.querySelector('.project-card') || items[0]);
+          return;
+        }
+
+        const currentRect = focusedElement.getBoundingClientRect();
+        const cx = currentRect.left + currentRect.width / 2;
+        const cy = currentRect.top + currentRect.height / 2;
+
+        let best = null;
+        let bestScore = Infinity;
+
+        items.forEach(item => {
+          if (item === focusedElement) return;
+          const r = item.getBoundingClientRect();
+          const ix = r.left + r.width / 2;
+          const iy = r.top + r.height / 2;
+          const dx = ix - cx;
+          const dy = iy - cy;
+
+          let valid = false;
+          if (key === 'ArrowRight' && dx > 20) valid = true;
+          if (key === 'ArrowLeft' && dx < -20) valid = true;
+          if (key === 'ArrowDown' && dy > 20) valid = true;
+          if (key === 'ArrowUp' && dy < -20) valid = true;
+
+          if (!valid) return;
+
+          const primaryDist = (key === 'ArrowLeft' || key === 'ArrowRight') ? Math.abs(dx) : Math.abs(dy);
+          const crossDist = (key === 'ArrowLeft' || key === 'ArrowRight') ? Math.abs(dy) : Math.abs(dx);
+          const score = primaryDist + crossDist * 2.2;
+
+          if (score < bestScore) {
+            bestScore = score;
+            best = item;
+          }
+        });
+
+        if (best) setFocus(best);
+      }
+
+      /* -------------------------------------------------------
+         Wake Lock & Idle Auto-Start
+      ------------------------------------------------------- */
+      async function requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator) {
+            await navigator.wakeLock.request('screen');
+          }
+        } catch (_) {}
+      }
+
+      function checkIdleAutoStart() {
+        if (cycleRunning) return;
+        if (document.getElementById('config-modal').classList.contains('open')) return;
+
+        const idleMins = Number(config.idleAutoStartMinutes || 0);
+        const statusEl = document.getElementById('idle-status');
+
+        if (idleMins <= 0) {
+          statusEl.textContent = config.autoCycleEnabled ? 'Auto-Cycle Armed' : 'Ready';
+          return;
+        }
+
+        const elapsedSec = Math.floor((Date.now() - lastInteractionTime) / 1000);
+        const targetSec = idleMins * 60;
+        const left = Math.max(0, targetSec - elapsedSec);
+
+        statusEl.textContent = `Idle Auto-Cycle in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+        if (left === 0) {
+          startAutoCycle();
+        }
+      }
+
+      /* -------------------------------------------------------
+         Event Listeners & Boot
+      ------------------------------------------------------- */
+      document.getElementById('btn-test-transitions').addEventListener('click', startTransitionPreview);
+      document.getElementById('btn-cfg-test-transitions').addEventListener('click', startTransitionPreview);
+      document.getElementById('btn-start-cycle').addEventListener('click', startAutoCycle);
+      document.getElementById('btn-open-config').addEventListener('click', openConfigModal);
+      document.getElementById('btn-close-config').addEventListener('click', closeConfigModal);
+      document.getElementById('btn-cancel-config').addEventListener('click', closeConfigModal);
+
+      document.getElementById('cfg-timing-mode').addEventListener('change', syncTimingModeVisibility);
+
+      let slugDebounceTimer = null;
+      document.getElementById('new-slug').addEventListener('input', () => {
+        lastVerifiedOk = false;
+        document.getElementById('btn-add-anyway').style.display = 'none';
+        clearTimeout(slugDebounceTimer);
+        const val = document.getElementById('new-slug').value.trim();
+        if (!val) {
+          hideVerifyBanner();
+          return;
+        }
+        slugDebounceTimer = setTimeout(() => {
+          handleVerifyNewSlug();
+        }, 650);
+      });
+
+      document.getElementById('btn-verify-new').addEventListener('click', handleVerifyNewSlug);
+
+      document.getElementById('btn-add-project').addEventListener('click', async () => {
+        const slug = document.getElementById('new-slug').value.trim();
+        if (!slug) {
+          showVerifyBanner('warn', 'Enter a project name or repository slug first.');
+          return;
+        }
+        if (lastVerifiedSlug === slug && lastVerifiedOk) {
+          commitNewProjectToDraft();
+          return;
+        }
+        const ok = await handleVerifyNewSlug();
+        if (ok) {
+          commitNewProjectToDraft();
+        }
+      });
+
+      document.getElementById('btn-add-anyway').addEventListener('click', commitNewProjectToDraft);
+
+      document.getElementById('btn-check-all').addEventListener('click', async () => {
+        for (let i = 0; i < draftConfig.projects.length; i++) {
+          const pill = document.getElementById(`row-status-${i}`);
+          if (pill) {
+            pill.className = 'status-pill checking';
+            pill.textContent = 'Checking...';
+          }
+          const slug = draftConfig.projects[i].slug;
+          const res = await verifyProjectAndIndexHtml(slug);
+          verifyCache[slug] = { ok: res.ok, label: res.ok ? '✓ index.html' : '✕ Missing' };
+          renderConfigProjectList();
+        }
+      });
+
+      document.getElementById('btn-copy-json').addEventListener('click', () => {
+        const box = document.getElementById('cfg-json-box');
+        box.select();
+        navigator.clipboard?.writeText(box.value);
+      });
+
+      document.getElementById('btn-import-json').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(document.getElementById('cfg-json-box').value);
+          if (!Array.isArray(parsed.projects)) throw new Error('Invalid projects array');
+          draftConfig = { ...structuredClone(DEFAULT_CONFIG), ...parsed };
+          document.getElementById('cfg-autocycle-enabled').checked = !!draftConfig.autoCycleEnabled;
+          document.getElementById('cfg-timing-mode').value = draftConfig.timingMode || 'uniform';
+          document.getElementById('cfg-global-mins').value = draftConfig.globalMinutes ?? 30;
+          document.getElementById('cfg-idle-mins').value = draftConfig.idleAutoStartMinutes ?? 0;
+          syncTimingModeVisibility();
+          renderConfigProjectList();
+        } catch (err) {
+          alert('Invalid JSON config: ' + err.message);
+        }
+      });
+
+      document.getElementById('btn-reset-defaults').addEventListener('click', () => {
+        draftConfig = structuredClone(DEFAULT_CONFIG);
+        document.getElementById('cfg-autocycle-enabled').checked = draftConfig.autoCycleEnabled;
+        document.getElementById('cfg-timing-mode').value = draftConfig.timingMode;
+        document.getElementById('cfg-global-mins').value = draftConfig.globalMinutes;
+        document.getElementById('cfg-idle-mins').value = draftConfig.idleAutoStartMinutes;
+        syncTimingModeVisibility();
+        renderConfigProjectList();
+        refreshJsonTextarea();
+      });
+
+      document.getElementById('btn-save-config').addEventListener('click', () => {
+        draftConfig.autoCycleEnabled = document.getElementById('cfg-autocycle-enabled').checked;
+        draftConfig.timingMode = document.getElementById('cfg-timing-mode').value;
+        draftConfig.globalMinutes = Math.max(1, Number(document.getElementById('cfg-global-mins').value) || 30);
+        draftConfig.idleAutoStartMinutes = Math.max(0, Number(document.getElementById('cfg-idle-mins').value) || 0);
+
+        config = structuredClone(draftConfig);
+        saveConfig();
+        renderProjectGrid();
+        closeConfigModal();
+      });
+
+      // Cycle & Preview HUD buttons
+      document.getElementById('hud-auto-preview-btn').addEventListener('click', () => {
+        previewAutoLoop = !previewAutoLoop;
+        const btn = document.getElementById('hud-auto-preview-btn');
+        btn.textContent = previewAutoLoop ? 'Auto-Swap: ON (3s)' : 'Auto-Swap: OFF';
+        btn.classList.toggle('active-toggle', previewAutoLoop);
+        if (previewAutoLoop) triggerPreviewSwap();
+      });
+
+      document.getElementById('hud-effect-select').addEventListener('change', () => {
+        if (previewMode) triggerPreviewSwap();
+      });
+
+      document.getElementById('hud-pause-btn').addEventListener('click', () => {
+        cyclePaused = !cyclePaused;
+        document.getElementById('hud-pause-btn').textContent = cyclePaused ? 'Resume' : 'Pause';
+        revealCycleHud();
+      });
+
+      document.getElementById('hud-next-btn').addEventListener('click', advanceCycleProject);
+      document.getElementById('hud-exit-btn').addEventListener('click', stopAutoCycle);
+
+      document.getElementById('cycle-overlay').addEventListener('mousemove', revealCycleHud);
+
+      // Global Keyboard / Remote D-Pad handler
+      document.addEventListener('keydown', (e) => {
+        lastInteractionTime = Date.now();
+
+        if (cycleRunning) {
+          revealCycleHud();
           if (e.key === 'Escape' || e.key === 'Backspace') {
             e.preventDefault();
-            exitKioskMode();
+            stopAutoCycle();
           } else if (e.key === 'ArrowRight') {
-            e.preventDefault();
-            nextKioskProject();
-          } else if (e.key === ' ') {
-            e.preventDefault();
-            togglePauseKiosk();
+            advanceCycleProject();
           }
           return;
         }
 
-        if (!isConfigModalHidden()) {
+        const modalOpen = document.getElementById('config-modal').classList.contains('open');
+        if (modalOpen) {
           if (e.key === 'Escape') {
-            e.preventDefault();
             closeConfigModal();
           }
           return;
         }
 
-        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-
-        const cols = config.projects.length >= 5 ? 3 : 2;
-        if (e.key === 'ArrowRight') {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
           e.preventDefault();
-          setFocusedCard(focusedIndex + 1);
-        } else if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          setFocusedCard(focusedIndex - 1);
-        } else if (e.key === 'ArrowDown') {
-          e.preventDefault();
-          setFocusedCard(focusedIndex + cols);
-        } else if (e.key === 'ArrowUp') {
-          e.preventDefault();
-          setFocusedCard(focusedIndex - cols);
-        } else if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          const proj = config.projects[focusedIndex];
-          if (proj) launchProjectDirect(proj);
+          handleDpadNavigation(e.key);
         } else if (e.key === 'c' || e.key === 'C') {
           e.preventDefault();
           openConfigModal();
         }
       });
 
-      /* -------------------- EVENT WIRING -------------------- */
-      document.getElementById('btn-open-config').addEventListener('click', openConfigModal);
-      document.getElementById('btn-close-config').addEventListener('click', closeConfigModal);
-      document.getElementById('btn-start-cycle').addEventListener('click', () => startAutoCycle(0));
-      document.getElementById('btn-add-project').addEventListener('click', () => addDraftProject(false));
-      document.getElementById('btn-force-add-project').addEventListener('click', () => addDraftProject(true));
-      document.getElementById('btn-verify-new-project').addEventListener('click', () => triggerNewSlugCheck(true));
-      document.getElementById('btn-check-all-projects').addEventListener('click', () => verifyAllDraftProjects(true));
-      document.getElementById('btn-save-config').addEventListener('click', () => commitDraftConfig(false));
-      document.getElementById('btn-save-and-cycle').addEventListener('click', () => commitDraftConfig(true));
-      document.getElementById('cfg-timing-mode').addEventListener('change', syncTimingModeInputs);
-
-      // Debounced automatic verification as user types in the Add Project slug input
-      document.getElementById('new-proj-slug').addEventListener('input', () => {
-        clearTimeout(newSlugDebounceTimer);
-        const val = document.getElementById('new-proj-slug').value.trim();
-        if (!val) {
-          resetNewProjectVerifyBanner();
-          return;
-        }
-        newSlugDebounceTimer = setTimeout(() => {
-          triggerNewSlugCheck(false);
-        }, 650);
+      ['mousemove', 'click', 'touchstart'].forEach(evt => {
+        document.addEventListener(evt, () => {
+          lastInteractionTime = Date.now();
+        }, { passive: true });
       });
 
-      document.getElementById('new-proj-slug').addEventListener('blur', () => {
-        clearTimeout(newSlugDebounceTimer);
-        const val = document.getElementById('new-proj-slug').value.trim();
-        if (val) triggerNewSlugCheck(false);
-      });
+      // Initialize
+      updateClock();
+      setInterval(updateClock, 1000);
+      fetchWeather();
+      setInterval(fetchWeather, 15 * 60 * 1000);
+      renderProjectGrid();
+      requestWakeLock();
+      setInterval(checkIdleAutoStart, 1000);
 
-      // Kiosk HUD controls
-      document.getElementById('kiosk-btn-pause').addEventListener('click', togglePauseKiosk);
-      document.getElementById('kiosk-btn-next').addEventListener('click', nextKioskProject);
-      document.getElementById('kiosk-btn-exit').addEventListener('click', exitKioskMode);
-      document.getElementById('kiosk-overlay').addEventListener('mousemove', revealKioskHud);
+      setTimeout(() => {
+        const firstCard = document.querySelector('.project-card');
+        if (firstCard) setFocus(firstCard);
+      }, 60);
 
-      // Backup / Restore / Reset JSON
-      document.getElementById('btn-export-json').addEventListener('click', () => {
-        const jsonStr = JSON.stringify(draftConfig, null, 2);
-        const temp = document.createElement('textarea');
-        temp.value = jsonStr;
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand('copy');
-        document.body.removeChild(temp);
-        showToast('Config JSON copied to clipboard!');
-      });
-
-      document.getElementById('btn-import-json').addEventListener('click', () => {
-        document.getElementById('import-json-box').classList.toggle('hidden');
-      });
-
-      document.getElementById('btn-cancel-import').addEventListener('click', () => {
-        document.getElementById('import-json-box').classList.add('hidden');
-      });
-
-      document.getElementById('btn-apply-import').addEventListener('click', () => {
-        try {
-          const parsed = JSON.parse(document.getElementById('import-json-textarea').value);
-          if (!Array.isArray(parsed.projects) || !parsed.projects.length) {
-            throw new Error('Missing projects array');
-          }
-          draftConfig = {
-            cycleEnabled: Boolean(parsed.cycleEnabled),
-            timingMode: parsed.timingMode === 'custom' ? 'custom' : 'uniform',
-            uniformMinutes: Math.max(1, parseInt(parsed.uniformMinutes, 10) || 30),
-            idleAutoStartSeconds: Math.max(0, parseInt(parsed.idleAutoStartSeconds, 10) || 0),
-            crtMode: Boolean(parsed.crtMode),
-            projects: parsed.projects.map(normalizeProject)
-          };
-          document.getElementById('cfg-cycle-enabled').checked = draftConfig.cycleEnabled;
-          document.getElementById('cfg-timing-mode').value = draftConfig.timingMode;
-          document.getElementById('cfg-uniform-minutes').value = draftConfig.uniformMinutes;
-          document.getElementById('cfg-idle-seconds').value = draftConfig.idleAutoStartSeconds;
-          document.getElementById('cfg-crt-mode').checked = draftConfig.crtMode;
-          syncTimingModeInputs();
-          renderConfigProjectList();
-          verifyAllDraftProjects(true);
-          document.getElementById('import-json-box').classList.add('hidden');
-          showToast('JSON imported! Click Save Changes to apply.');
-        } catch (err) {
-          showToast('Invalid JSON format.');
-        }
-      });
-
-      document.getElementById('btn-reset-defaults').addEventListener('click', () => {
-        draftConfig = structuredClone(DEFAULT_CONFIG);
-        document.getElementById('cfg-cycle-enabled').checked = draftConfig.cycleEnabled;
-        document.getElementById('cfg-timing-mode').value = draftConfig.timingMode;
-        document.getElementById('cfg-uniform-minutes').value = draftConfig.uniformMinutes;
-        document.getElementById('cfg-idle-seconds').value = draftConfig.idleAutoStartSeconds;
-        document.getElementById('cfg-crt-mode').checked = draftConfig.crtMode;
-        syncTimingModeInputs();
-        renderConfigProjectList();
-        verifyAllDraftProjects(true);
-        showToast('Defaults restored (click Save Changes).');
-      });
-
-      document.addEventListener('mousemove', () => {
-        if (!kioskActive && isConfigModalHidden()) resetIdleTimer();
-      }, { passive: true });
-
-      /* -------------------- INITIALIZATION -------------------- */
-      window.onload = function () {
-        renderProjectGrid();
-        updateClock();
-        setInterval(updateClock, 1000);
-
-        fetchWeather();
-        setInterval(fetchWeather, 15 * 60 * 1000);
-
-        initWakeLock();
-        document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible') initWakeLock();
-        });
-
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('autostart') === '1') {
-          startAutoCycle(0);
-        } else {
-          resetIdleTimer();
-        }
-      };
+      if (config.autoCycleEnabled) {
+        startAutoCycle();
+      }
     })();
   </script>
 </body>
