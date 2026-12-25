@@ -326,6 +326,16 @@
       line-height: 1.4;
     }
 
+    .card-interstitial-row {
+      margin-top: 8px;
+    }
+
+    .card-interstitial-row .badge.interstitial {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 3px 10px;
+    }
+
     .card-footer {
       margin-top: 18px;
       display: flex;
@@ -1117,6 +1127,7 @@
           <div class="clock-box">
             <div class="clock-time" id="clock-time">00:00:00</div>
             <div class="clock-date" id="clock-date">Loading date...</div>
+            <div id="header-interstitial-pill" class="badge interstitial" style="display:none;margin-top:6px;"></div>
           </div>
 
           <div class="header-actions">
@@ -1738,21 +1749,21 @@
             ? `<span class="badge skip">Cycle: Skip (0m)</span>`
             : `<span class="badge">Cycle: ${mins}m</span>`;
 
-          const roleBadge = proj.isInterstitial
-            ? `<span class="badge interstitial">Interstitial</span>`
+          const interstitialRow = proj.isInterstitial
+            ? `<div class="card-interstitial-row"><span class="badge interstitial">Interstitial</span></div>`
             : '';
 
           btn.innerHTML = `
             <div class="card-top">
               <div class="card-icon">${proj.icon || (proj.isInterstitial ? '🎞' : '📺')}</div>
               <div class="card-badges">
-                ${roleBadge}
                 ${cycleBadge}
               </div>
             </div>
             <div class="card-body">
               <div class="card-title">${escapeHtml(proj.title || formatTitleFromSlug(proj.slug))}</div>
               <div class="card-subtitle">${escapeHtml(proj.subtitle || 'GitHub Pages Application')}</div>
+              ${interstitialRow}
             </div>
             <div class="card-footer">
               <span>${escapeHtml(resolveProjectUrl(proj.slug))}</span>
@@ -1771,6 +1782,24 @@
 
           grid.appendChild(btn);
         });
+
+        const interstitialCount = config.projects.filter(p => {
+          if (!p.isInterstitial) return false;
+          const mins = config.timingMode === 'custom'
+            ? Number(p.customMinutes ?? 0)
+            : Number(config.globalMinutes ?? 30);
+          return mins > 0;
+        }).length;
+
+        const headerPill = document.getElementById('header-interstitial-pill');
+        if (headerPill) {
+          if (interstitialCount > 0) {
+            headerPill.style.display = 'inline-block';
+            headerPill.textContent = `Interstitial ×${interstitialCount}`;
+          } else {
+            headerPill.style.display = 'none';
+          }
+        }
 
         const cycleBtn = document.getElementById('btn-start-cycle');
         if (config.autoCycleEnabled) {
