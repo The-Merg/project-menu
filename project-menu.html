@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=1920, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Project Menu — TV Launcher</title>
   <style>
     :root {
@@ -18,6 +18,7 @@
       --text-muted: #64748b;
       --accent: #38bdf8;
       --accent-glow: rgba(56, 189, 248, 0.35);
+      --interstitial: #c084fc;
       --ok: #34d399;
       --warn: #fbbf24;
       --err: #f87171;
@@ -37,6 +38,15 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       overflow: hidden;
       user-select: none;
+    }
+
+    /* Native 100vw x 100vh wrapper (scales down only when < 1280px wide) */
+    #tv-viewport {
+      width: 100vw;
+      height: 100vh;
+      transform-origin: center center;
+      transition: transform 0.6s ease;
+      will-change: transform;
     }
 
     /* Main Launcher Layout */
@@ -293,6 +303,12 @@
       border-color: rgba(100, 116, 139, 0.35);
     }
 
+    .badge.interstitial {
+      color: #f3e8ff;
+      border-color: rgba(192, 132, 252, 0.55);
+      background: rgba(147, 51, 234, 0.25);
+    }
+
     .card-body {
       margin-top: 18px;
     }
@@ -398,7 +414,6 @@
       animation: incomingBleedAnim var(--tx-duration, 7s) steps(2, end) forwards;
     }
 
-    /* Incoming frame stays hidden behind the black CRT tube until collapse completes, then powers on */
     .view.incoming-crt-wake {
       z-index: 2;
       transition: none !important;
@@ -437,12 +452,7 @@
       100% { opacity: 0; }
     }
 
-    /* ============================================================
-       10 CRT & BROADCAST GLITCH VARIATIONS
-       - glitch-crt-collapse: single-pass 3–5s CRT tube power-off
-       - other 9 glitches: variable 0.50s–1.00s cycle speed (--glitch-cycle)
-         looped across the 5.0–10.0s transition window
-    ============================================================ */
+    /* 10 CRT & Broadcast Glitch Variations */
     .view.glitch-shift {
       z-index: 3;
       transition: none !important;
@@ -503,7 +513,6 @@
       100% { clip-path: inset(0 0 0 0); transform: translateX(0) skewX(0deg); filter: none; }
     }
 
-    /* 5. Single-Pass Authentic CRT TV Power-Off Collapse (3–5 seconds) */
     .view.glitch-crt-collapse {
       z-index: 3;
       transition: none !important;
@@ -711,7 +720,7 @@
       border: 1px solid var(--border-strong);
       border-radius: 22px;
       width: 100%;
-      max-width: 1020px;
+      max-width: 1080px;
       max-height: 90vh;
       display: flex;
       flex-direction: column;
@@ -949,6 +958,17 @@
       border-color: rgba(56, 189, 248, 0.45);
     }
 
+    .interstitial-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(192, 132, 252, 0.5);
+      background: rgba(147, 51, 234, 0.22);
+      color: #f3e8ff;
+      margin-left: 6px;
+    }
+
     /* Project Rows in Config */
     .project-list {
       display: flex;
@@ -958,19 +978,19 @@
 
     .project-row {
       display: grid;
-      grid-template-columns: minmax(180px, 1.4fr) minmax(110px, 0.9fr) 92px auto auto;
+      grid-template-columns: minmax(210px, 1.5fr) minmax(130px, 0.9fr) 88px auto auto auto;
       gap: 12px;
       align-items: center;
       background: rgba(15, 23, 42, 0.72);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 12px 14px;
     }
 
     .row-main {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 4px;
       overflow: hidden;
     }
 
@@ -982,13 +1002,54 @@
       text-overflow: ellipsis;
     }
 
-    .row-slug {
-      font-size: 0.78rem;
+    .row-subtitle {
+      font-size: 0.8rem;
       color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-slug {
+      font-size: 0.76rem;
+      color: var(--text-muted);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .row-edit-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .row-edit-fields input {
+      padding: 7px 10px;
+      font-size: 0.86rem;
+    }
+
+    .row-interstitial-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #e9d5ff;
+      cursor: pointer;
+      white-space: nowrap;
+      background: rgba(147, 51, 234, 0.14);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+
+    .row-interstitial-toggle input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--interstitial);
+      cursor: pointer;
     }
 
     .row-controls {
@@ -1035,50 +1096,52 @@
   </style>
 </head>
 <body>
-  <!-- Main TV Launcher Screen -->
-  <div id="launcher-shell">
-    <header class="top-bar">
-      <div class="brand-block">
-        <div class="brand-kicker"><span class="live-dot"></span>THE-MERG.GITHUB.IO // DISPLAY SYSTEM</div>
-        <div class="brand-title">Project Menu</div>
-      </div>
+  <div id="tv-viewport">
+    <!-- Main TV Launcher Screen -->
+    <div id="launcher-shell">
+      <header class="top-bar">
+        <div class="brand-block">
+          <div class="brand-kicker"><span class="live-dot"></span>THE-MERG.GITHUB.IO // DISPLAY SYSTEM</div>
+          <div class="brand-title">Project Menu</div>
+        </div>
 
-      <div class="telemetry-group">
-        <div class="weather-box" id="weather-box">
-          <div class="weather-icon" id="weather-icon">⛅</div>
-          <div class="weather-details">
-            <div class="weather-temp" id="weather-temp">--°F</div>
-            <div class="weather-desc" id="weather-desc">Buckhall, VA • Loading...</div>
+        <div class="telemetry-group">
+          <div class="weather-box" id="weather-box">
+            <div class="weather-icon" id="weather-icon">⛅</div>
+            <div class="weather-details">
+              <div class="weather-temp" id="weather-temp">--°F</div>
+              <div class="weather-desc" id="weather-desc">Buckhall, VA • Loading...</div>
+            </div>
+          </div>
+
+          <div class="clock-box">
+            <div class="clock-time" id="clock-time">00:00:00</div>
+            <div class="clock-date" id="clock-date">Loading date...</div>
+          </div>
+
+          <div class="header-actions">
+            <button class="top-btn" id="btn-toggle-audio" title="Toggle Glitch Static & Crackle Audio">🔊 Audio: ON</button>
+            <button class="top-btn" id="btn-test-transitions" title="Test Glitch Transitions Between Two Projects">⚡ Test Transitions</button>
+            <button class="top-btn" id="btn-start-cycle" title="Start Auto-Cycle Rotation">▶ Auto-Cycle</button>
+            <button class="top-btn" id="btn-open-config" title="Configure Projects & Auto-Cycle (C)">⚙ Config</button>
           </div>
         </div>
+      </header>
 
-        <div class="clock-box">
-          <div class="clock-time" id="clock-time">00:00:00</div>
-          <div class="clock-date" id="clock-date">Loading date...</div>
+      <main id="project-grid" aria-label="Projects"></main>
+
+      <footer class="bottom-bar">
+        <div class="kbd-hints">
+          <span><kbd>▲▼◀▶</kbd> Navigate</span>
+          <span><kbd>Enter</kbd> Launch</span>
+          <span><kbd>C</kbd> Config</span>
         </div>
-
-        <div class="header-actions">
-          <button class="top-btn" id="btn-toggle-audio" title="Toggle Glitch Static & Crackle Audio">🔊 Audio: ON</button>
-          <button class="top-btn" id="btn-test-transitions" title="Test Glitch Transitions Between Two Projects">⚡ Test Transitions</button>
-          <button class="top-btn" id="btn-start-cycle" title="Start Auto-Cycle Rotation">▶ Auto-Cycle</button>
-          <button class="top-btn" id="btn-open-config" title="Configure Projects & Auto-Cycle (C)">⚙ Config</button>
-        </div>
-      </div>
-    </header>
-
-    <main id="project-grid" aria-label="Projects"></main>
-
-    <footer class="bottom-bar">
-      <div class="kbd-hints">
-        <span><kbd>▲▼◀▶</kbd> Navigate</span>
-        <span><kbd>Enter</kbd> Launch</span>
-        <span><kbd>C</kbd> Config</span>
-      </div>
-      <div id="idle-status">Ready</div>
-    </footer>
+        <div id="idle-status">Ready</div>
+      </footer>
+    </div>
   </div>
 
-  <!-- Fullscreen Auto-Cycle & Transition Test Player -->
+  <!-- Fullscreen Auto-Cycle & Transition Preview Player -->
   <div id="cycle-overlay">
     <div id="cycle-stage">
       <iframe id="cycle-frame-a" class="view active" allow="autoplay; fullscreen"></iframe>
@@ -1160,6 +1223,10 @@
           </div>
 
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <label class="row-interstitial-toggle" style="padding:9px 12px;">
+              <input type="checkbox" id="new-interstitial" />
+              <span>Interstitial (between apps)</span>
+            </label>
             <button class="btn btn-secondary" id="btn-verify-new" type="button">🔍 Verify index.html</button>
             <button class="btn" id="btn-add-project" type="button">+ Add Project</button>
             <button class="btn btn-danger" id="btn-add-anyway" type="button" style="display:none;">Add Anyway</button>
@@ -1253,7 +1320,7 @@
     (function () {
       const GITHUB_USER = 'the-merg';
       const BASE_HOST = `https://${GITHUB_USER}.github.io`;
-      const STORAGE_KEY = 'project_menu_config_v4';
+      const STORAGE_KEY = 'project_menu_config_v5';
 
       const GLITCH_CLASSES = [
         'glitch-shift',
@@ -1282,7 +1349,8 @@
             subtitle: 'Personal Schedule, On-Call & Tactical Weather',
             accent: '#38bdf8',
             icon: '⌘',
-            customMinutes: 30
+            customMinutes: 30,
+            isInterstitial: false
           },
           {
             slug: 'wopr-norad',
@@ -1290,15 +1358,51 @@
             subtitle: 'Strategic Defense Command & Global Simulation',
             accent: '#f59e0b',
             icon: '☢',
-            customMinutes: 30
+            customMinutes: 30,
+            isInterstitial: false
           }
         ]
       };
+
+      /* -------------------------------------------------------
+         Native 100vw x 100vh TV Viewport & Anti-Burn-In Shift
+      ------------------------------------------------------- */
+      const tvViewport = document.getElementById('tv-viewport');
+      let burnInOffset = { x: 0, y: 0 };
+
+      function resizeViewportStage() {
+        if (!tvViewport) return;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+
+        if (vw < 1280) {
+          const scale = Math.min(vw / 1920, vh / 1080);
+          tvViewport.style.width = '1920px';
+          tvViewport.style.height = '1080px';
+          tvViewport.style.transformOrigin = 'top left';
+          tvViewport.style.transform = `translate(${burnInOffset.x}px, ${burnInOffset.y}px) scale(${scale})`;
+        } else {
+          tvViewport.style.width = '100vw';
+          tvViewport.style.height = '100vh';
+          tvViewport.style.transformOrigin = 'center center';
+          tvViewport.style.transform = `translate(${burnInOffset.x}px, ${burnInOffset.y}px)`;
+        }
+      }
+
+      window.addEventListener('resize', resizeViewportStage);
+      resizeViewportStage();
+
+      setInterval(() => {
+        burnInOffset.x = Math.round((Math.random() - 0.5) * 6);
+        burnInOffset.y = Math.round((Math.random() - 0.5) * 4);
+        resizeViewportStage();
+      }, 4 * 60 * 1000);
 
       let config = loadConfig();
       let verifyCache = {};
       let lastVerifiedSlug = '';
       let lastVerifiedOk = false;
+      let editingRowIndex = null;
 
       // Auto-Cycle & Preview state
       let cycleRunning = false;
@@ -1471,15 +1575,16 @@
       ------------------------------------------------------- */
       function loadConfig() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('project_menu_config_v4');
           if (!raw) return structuredClone(DEFAULT_CONFIG);
           const parsed = JSON.parse(raw);
+          const projects = Array.isArray(parsed.projects) && parsed.projects.length
+            ? parsed.projects.map(p => ({ ...p, isInterstitial: !!p.isInterstitial }))
+            : structuredClone(DEFAULT_CONFIG.projects);
           return {
             ...structuredClone(DEFAULT_CONFIG),
             ...parsed,
-            projects: Array.isArray(parsed.projects) && parsed.projects.length
-              ? parsed.projects
-              : structuredClone(DEFAULT_CONFIG.projects)
+            projects
           };
         } catch (e) {
           return structuredClone(DEFAULT_CONFIG);
@@ -1623,7 +1728,7 @@
           btn.type = 'button';
           btn.className = 'project-card nav-item';
           btn.dataset.index = String(idx);
-          btn.style.setProperty('--card-accent', proj.accent || '#38bdf8');
+          btn.style.setProperty('--card-accent', proj.isInterstitial ? '#c084fc' : (proj.accent || '#38bdf8'));
 
           const mins = config.timingMode === 'custom'
             ? Number(proj.customMinutes ?? 0)
@@ -1633,10 +1738,15 @@
             ? `<span class="badge skip">Cycle: Skip (0m)</span>`
             : `<span class="badge">Cycle: ${mins}m</span>`;
 
+          const roleBadge = proj.isInterstitial
+            ? `<span class="badge interstitial">Interstitial</span>`
+            : '';
+
           btn.innerHTML = `
             <div class="card-top">
-              <div class="card-icon">${proj.icon || '📺'}</div>
+              <div class="card-icon">${proj.icon || (proj.isInterstitial ? '🎞' : '📺')}</div>
               <div class="card-badges">
+                ${roleBadge}
                 ${cycleBadge}
               </div>
             </div>
@@ -1713,8 +1823,6 @@
         const isGlitchEffect = chosenEffect !== 'fade-out';
         const isCrtCollapse = chosenEffect === 'glitch-crt-collapse';
 
-        // CRT Collapse plays through its single power-off sequence once in 3.0–5.0s;
-        // other 9 broadcast glitches loop across 5.0–10.0s with cycle speed between 0.50s and 1.00s.
         const durationSec = isCrtCollapse
           ? Number((3 + Math.random() * 2).toFixed(1))
           : (isGlitchEffect ? Number((5 + Math.random() * 5).toFixed(1)) : 0.8);
@@ -1882,17 +1990,30 @@
       }
 
       /* -------------------------------------------------------
-         Auto-Cycle Kiosk Controller
+         Auto-Cycle Kiosk Controller (With Interstitial Weaving)
       ------------------------------------------------------- */
       function getActiveCycleQueue() {
-        return config.projects
-          .map(proj => {
-            const mins = config.timingMode === 'custom'
-              ? Number(proj.customMinutes ?? 0)
-              : Number(config.globalMinutes ?? 30);
-            return { ...proj, durationMinutes: mins };
-          })
-          .filter(item => item.durationMinutes > 0);
+        const withDurations = config.projects.map(proj => {
+          const mins = config.timingMode === 'custom'
+            ? Number(proj.customMinutes ?? 0)
+            : Number(config.globalMinutes ?? 30);
+          return { ...proj, durationMinutes: mins };
+        });
+
+        const regularApps = withDurations.filter(item => !item.isInterstitial && item.durationMinutes > 0);
+        const interstitials = withDurations.filter(item => item.isInterstitial && item.durationMinutes > 0);
+
+        if (!interstitials.length) return regularApps;
+        if (!regularApps.length) return interstitials;
+
+        // Start with all active interstitials, then place them before each regular app
+        // (no trailing wrap duplicate since index % cycleQueue.length restarts with interstitials)
+        const woven = [];
+        regularApps.forEach(app => {
+          woven.push(...interstitials);
+          woven.push(app);
+        });
+        return woven;
       }
 
       function startAutoCycle() {
@@ -1941,8 +2062,9 @@
         const current = cycleQueue[cycleQueueIndex];
         cycleRemainingSec = Math.max(1, Math.round(current.durationMinutes * 60));
 
+        const tag = current.isInterstitial ? ' [INTERSTITIAL]' : '';
         document.getElementById('hud-project-name').textContent =
-          `${current.title || formatTitleFromSlug(current.slug)} (${cycleQueueIndex + 1}/${cycleQueue.length})`;
+          `${current.title || formatTitleFromSlug(current.slug)}${tag} (${cycleQueueIndex + 1}/${cycleQueue.length})`;
         updateCycleHudTimer();
 
         loadCycleProjectWithTransition(resolveProjectUrl(current.slug), isInitial, 'random-mix');
@@ -2003,7 +2125,7 @@
       }
 
       /* -------------------------------------------------------
-         Configuration Modal & Live Validation
+         Configuration Modal, Inline Editing & Live Validation
       ------------------------------------------------------- */
       let draftConfig = null;
 
@@ -2017,6 +2139,7 @@
 
       function openConfigModal() {
         draftConfig = structuredClone(config);
+        editingRowIndex = null;
         lastVerifiedSlug = '';
         lastVerifiedOk = false;
         hideVerifyBanner();
@@ -2024,6 +2147,7 @@
         document.getElementById('new-slug').value = '';
         document.getElementById('new-title').value = '';
         document.getElementById('new-subtitle').value = '';
+        document.getElementById('new-interstitial').checked = false;
         document.getElementById('btn-add-anyway').style.display = 'none';
 
         document.getElementById('cfg-autocycle-enabled').checked = !!draftConfig.autoCycleEnabled;
@@ -2041,6 +2165,7 @@
       }
 
       function closeConfigModal() {
+        editingRowIndex = null;
         document.getElementById('config-modal').classList.remove('open');
         lastInteractionTime = Date.now();
       }
@@ -2090,19 +2215,22 @@
         const title = document.getElementById('new-title').value.trim() || formatTitleFromSlug(slug);
         const subtitle = document.getElementById('new-subtitle').value.trim() || 'GitHub Pages Application';
         const accent = document.getElementById('new-accent').value;
+        const isInterstitial = document.getElementById('new-interstitial').checked;
 
         draftConfig.projects.push({
           slug,
           title,
           subtitle,
           accent,
-          icon: '📺',
-          customMinutes: Number(document.getElementById('cfg-global-mins').value) || 30
+          icon: isInterstitial ? '🎞' : '📺',
+          customMinutes: Number(document.getElementById('cfg-global-mins').value) || 30,
+          isInterstitial
         });
 
         document.getElementById('new-slug').value = '';
         document.getElementById('new-title').value = '';
         document.getElementById('new-subtitle').value = '';
+        document.getElementById('new-interstitial').checked = false;
         document.getElementById('btn-add-anyway').style.display = 'none';
         hideVerifyBanner();
 
@@ -2120,20 +2248,39 @@
           const statusInfo = verifyCache[proj.slug];
           const statusClass = statusInfo ? (statusInfo.ok ? 'ok' : 'err') : '';
           const statusText = statusInfo ? statusInfo.label : 'Unchecked';
+          const isEditing = editingRowIndex === idx;
+
+          const mainCellHtml = isEditing
+            ? `
+              <div class="row-edit-fields">
+                <input type="text" data-role="edit-title" data-idx="${idx}" value="${escapeHtml(proj.title || '')}" placeholder="Display Title" />
+                <input type="text" data-role="edit-subtitle" data-idx="${idx}" value="${escapeHtml(proj.subtitle || '')}" placeholder="Subtitle" />
+              </div>
+            `
+            : `
+              <div class="row-main">
+                <div class="row-title">${escapeHtml(proj.title || formatTitleFromSlug(proj.slug))}</div>
+                <div class="row-subtitle">${escapeHtml(proj.subtitle || 'GitHub Pages Application')}</div>
+                <div class="row-slug">${escapeHtml(proj.slug)}</div>
+              </div>
+            `;
 
           row.innerHTML = `
-            <div class="row-main">
-              <div class="row-title">${escapeHtml(proj.title || formatTitleFromSlug(proj.slug))}</div>
-              <div class="row-slug">${escapeHtml(proj.slug)}</div>
-            </div>
+            ${mainCellHtml}
             <div>
               <span class="status-pill ${statusClass}" id="row-status-${idx}">${statusText}</span>
+              ${proj.isInterstitial ? `<span class="interstitial-pill">Interstitial</span>` : ''}
             </div>
             <div>
               <input type="number" min="0" max="1440" value="${Number(proj.customMinutes ?? 30)}"
                 title="Custom minutes (0 = Skip)" data-role="mins" data-idx="${idx}" />
             </div>
+            <label class="row-interstitial-toggle" title="Show this app between regular apps during rotation">
+              <input type="checkbox" data-role="interstitial" data-idx="${idx}" ${proj.isInterstitial ? 'checked' : ''} />
+              <span>Interstitial</span>
+            </label>
             <div class="row-controls">
+              <button type="button" class="btn ${isEditing ? '' : 'btn-secondary'} btn-sm" data-role="edit" data-idx="${idx}">${isEditing ? 'Done' : 'Edit'}</button>
               <button type="button" class="btn btn-secondary btn-sm" data-role="check" data-idx="${idx}">Check</button>
               <button type="button" class="btn btn-secondary btn-sm" data-role="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}>▲</button>
               <button type="button" class="btn btn-secondary btn-sm" data-role="down" data-idx="${idx}" ${idx === draftConfig.projects.length - 1 ? 'disabled' : ''}>▼</button>
@@ -2144,6 +2291,54 @@
           `;
 
           list.appendChild(row);
+        });
+
+        list.querySelectorAll('input[data-role="edit-title"]').forEach(inp => {
+          inp.addEventListener('input', (e) => {
+            const i = Number(e.target.dataset.idx);
+            draftConfig.projects[i].title = e.target.value;
+          });
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              editingRowIndex = null;
+              renderConfigProjectList();
+            }
+          });
+        });
+
+        list.querySelectorAll('input[data-role="edit-subtitle"]').forEach(inp => {
+          inp.addEventListener('input', (e) => {
+            const i = Number(e.target.dataset.idx);
+            draftConfig.projects[i].subtitle = e.target.value;
+          });
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              editingRowIndex = null;
+              renderConfigProjectList();
+            }
+          });
+        });
+
+        list.querySelectorAll('button[data-role="edit"]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const i = Number(e.target.dataset.idx);
+            if (editingRowIndex === i) {
+              const p = draftConfig.projects[i];
+              if (!p.title.trim()) p.title = formatTitleFromSlug(p.slug);
+              editingRowIndex = null;
+            } else {
+              editingRowIndex = i;
+            }
+            renderConfigProjectList();
+          });
+        });
+
+        list.querySelectorAll('input[data-role="interstitial"]').forEach(chk => {
+          chk.addEventListener('change', (e) => {
+            const i = Number(e.target.dataset.idx);
+            draftConfig.projects[i].isInterstitial = e.target.checked;
+            renderConfigProjectList();
+          });
         });
 
         list.querySelectorAll('input[data-role="mins"]').forEach(inp => {
@@ -2173,6 +2368,8 @@
             const i = Number(e.target.dataset.idx);
             if (i <= 0) return;
             [draftConfig.projects[i - 1], draftConfig.projects[i]] = [draftConfig.projects[i], draftConfig.projects[i - 1]];
+            if (editingRowIndex === i) editingRowIndex = i - 1;
+            else if (editingRowIndex === i - 1) editingRowIndex = i;
             renderConfigProjectList();
           });
         });
@@ -2182,6 +2379,8 @@
             const i = Number(e.target.dataset.idx);
             if (i >= draftConfig.projects.length - 1) return;
             [draftConfig.projects[i + 1], draftConfig.projects[i]] = [draftConfig.projects[i], draftConfig.projects[i + 1]];
+            if (editingRowIndex === i) editingRowIndex = i + 1;
+            else if (editingRowIndex === i + 1) editingRowIndex = i;
             renderConfigProjectList();
           });
         });
@@ -2190,6 +2389,7 @@
           btn.addEventListener('click', (e) => {
             const i = Number(e.target.dataset.idx);
             draftConfig.projects.splice(i, 1);
+            if (editingRowIndex === i) editingRowIndex = null;
             renderConfigProjectList();
           });
         });
@@ -2226,7 +2426,12 @@
           try {
             const parsed = JSON.parse(String(reader.result || ''));
             if (!Array.isArray(parsed.projects)) throw new Error('Invalid projects array');
-            draftConfig = { ...structuredClone(DEFAULT_CONFIG), ...parsed };
+            draftConfig = {
+              ...structuredClone(DEFAULT_CONFIG),
+              ...parsed,
+              projects: parsed.projects.map(p => ({ ...p, isInterstitial: !!p.isInterstitial }))
+            };
+            editingRowIndex = null;
             document.getElementById('cfg-autocycle-enabled').checked = !!draftConfig.autoCycleEnabled;
             document.getElementById('cfg-glitch-enabled').checked = draftConfig.glitchEnabled !== false;
             document.getElementById('cfg-glitch-audio').checked = draftConfig.glitchAudioEnabled !== false;
@@ -2421,6 +2626,7 @@
 
       document.getElementById('btn-reset-defaults').addEventListener('click', () => {
         draftConfig = structuredClone(DEFAULT_CONFIG);
+        editingRowIndex = null;
         document.getElementById('cfg-autocycle-enabled').checked = draftConfig.autoCycleEnabled;
         document.getElementById('cfg-glitch-enabled').checked = draftConfig.glitchEnabled;
         document.getElementById('cfg-glitch-audio').checked = draftConfig.glitchAudioEnabled;
